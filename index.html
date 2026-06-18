@@ -1,0 +1,3838 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Haviezze | Aurora Diamond Sequence</title>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #000000;
+            --text-main: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.6);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body,
+        html {
+            width: 100%;
+            height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow: hidden;
+            cursor: none;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Flash Overlay for Silau Effect */
+        #flash-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.2) 100%);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 80;
+        }
+
+        /* Aurora Background */
+        .aurora-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-color);
+            overflow: hidden;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .aurora-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.25;
+            animation: float 20s infinite ease-in-out alternate;
+        }
+
+        .blob-1 {
+            width: 70vw;
+            height: 70vh;
+            background: rgba(0, 255, 128, 0.12);
+            top: -10%;
+            left: -10%;
+        }
+
+        .blob-2 {
+            width: 60vw;
+            height: 60vh;
+            background: rgba(0, 100, 255, 0.12);
+            bottom: -20%;
+            right: -10%;
+            animation-delay: -5s;
+            animation-duration: 25s;
+        }
+
+        .blob-3 {
+            width: 50vw;
+            height: 50vh;
+            background: rgba(0, 200, 150, 0.1);
+            top: 30%;
+            left: 30%;
+            animation-delay: -10s;
+            animation-duration: 30s;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            50% {
+                transform: translate(5%, 10%) scale(1.1);
+            }
+
+            100% {
+                transform: translate(-5%, -5%) scale(0.95);
+            }
+        }
+
+
+
+        /* Custom Cursor */
+        .cursor-dot,
+        .cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        .cursor-dot {
+            width: 6px;
+            height: 6px;
+            background-color: rgba(255, 255, 255, 0.8);
+        }
+
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background-color: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(2px);
+            transition: width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+                height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+                background-color 0.3s, border-radius 0.3s, border-color 0.3s;
+        }
+
+        /* WebGL Canvas */
+        #bg-webgl-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            cursor: grab;
+            transition: filter 0.8s ease, opacity 0.8s ease;
+        }
+
+        #bg-webgl-container:active {
+            cursor: grabbing;
+        }
+
+        #fg-webgl-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* Floating Labels */
+        #labels-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .frag-label {
+            position: absolute;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, calc(-50% + 90px));
+            color: #fff;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            text-shadow: 0 4px 15px rgba(0, 255, 128, 0.4);
+            white-space: nowrap;
+        }
+
+        .frag-label.visible {
+            opacity: 1;
+        }
+
+        .frag-label::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 1px;
+            height: 15px;
+            background: linear-gradient(to top, rgba(255, 255, 255, 0.8), transparent);
+        }
+
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 2rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            z-index: 60;
+            pointer-events: none;
+        }
+
+        .logo {
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: 3px;
+            color: var(--text-main);
+        }
+
+        .status {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* Scroll Container */
+        #scroll-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 40;
+            pointer-events: none;
+        }
+
+        .section {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        /* iOS Glass Popup */
+        .glass-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 10, 5, 0.4);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+
+        .glass-popup.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .glass-card {
+            background: rgba(20, 30, 25, 0.5);
+            border: 1px solid rgba(0, 255, 128, 0.2);
+            border-radius: 30px;
+            padding: 3rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(40px) saturate(150%);
+            -webkit-backdrop-filter: blur(40px) saturate(150%);
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            transform: scale(0.9) translateY(20px);
+            transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+            max-height: 85vh;
+            overflow-y: auto;
+            scrollbar-width: none;
+        }
+
+        .glass-card::-webkit-scrollbar {
+            display: none;
+        }
+
+        .glass-popup.active .glass-card {
+            transform: scale(1) translateY(0);
+        }
+
+        .glass-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 1rem;
+            letter-spacing: -0.5px;
+        }
+
+        .glass-desc {
+            font-size: 1.05rem;
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+            margin-bottom: 2.5rem;
+        }
+
+        .ios-btn {
+            background: #fff;
+            color: #000;
+            border: none;
+            padding: 0.8rem 2.5rem;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: none;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .ios-btn:hover {
+            background: #00ff80;
+            transform: scale(1.05);
+        }
+
+        .ios-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Content Textbox & Custom Lists */
+        .info-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            text-align: left;
+            max-height: 280px;
+            overflow-y: auto;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .info-card::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .info-card::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 4px;
+        }
+
+        .info-card::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+        }
+
+        .info-item {
+            margin-bottom: 0.8rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.95rem;
+            color: #ddd;
+        }
+
+        .info-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .info-item strong {
+            color: #fff;
+            display: block;
+            font-size: 1.05rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .info-item .year {
+            font-size: 0.85rem;
+            color: #88ccff;
+            float: right;
+        }
+
+        .info-item .subtext {
+            font-size: 0.85rem;
+            color: #aaa;
+        }
+
+        .custom-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .custom-list li {
+            position: relative;
+            padding-left: 1.8rem;
+            margin-bottom: 0.8rem;
+            font-size: 0.95rem;
+            color: #ddd;
+            line-height: 1.4;
+            text-align: left;
+        }
+
+        .custom-list li::before {
+            content: "\f058";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            position: absolute;
+            left: 0;
+            top: 2px;
+            color: #44aaff;
+            font-size: 1rem;
+            line-height: 1.4;
+        }
+
+        .social-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 0.8rem 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 30px;
+            color: white;
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            width: 100%;
+            max-width: 280px;
+            margin-bottom: 10px;
+            cursor: none;
+        }
+
+        .social-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .social-btn i {
+            font-size: 1.2rem;
+        }
+
+        /* Pagination Dots */
+        .pagination {
+            position: fixed;
+            right: 2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 60;
+            pointer-events: auto;
+            max-height: 60vh;
+            overflow-y: auto;
+            padding: 20px 10px;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .pagination::-webkit-scrollbar {
+            display: none;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            cursor: none;
+            transition: 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .dot.active {
+            background: #fff;
+            transform: scale(1.5);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .dot-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 5px 0;
+            cursor: none;
+        }
+
+        .dot-label {
+            position: absolute;
+            right: 20px;
+            color: #44aaff;
+            font-size: 0.85rem;
+            font-weight: 600;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(10px);
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            pointer-events: none;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .dot-wrapper:hover .dot-label {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0);
+        }
+
+        .scroll-indicator {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 60;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0.5;
+            animation: bounce 2s infinite;
+            pointer-events: none;
+        }
+
+        .scroll-indicator::after {
+            content: '';
+            width: 1px;
+            height: 30px;
+            background: linear-gradient(to bottom, var(--text-secondary), transparent);
+            margin-top: 10px;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translate(-50%, 0);
+            }
+
+            50% {
+                transform: translate(-50%, 5px);
+            }
+        }
+
+        /* ── Certificate Carousel (sunnypatel style) ── */
+        .cert-carousel-wrapper {
+            width: 100vw;
+            max-width: 1050px;
+            overflow: hidden;
+            position: relative;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 20px 0;
+            mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+            -webkit-mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+            perspective: 1200px;
+        }
+        .cert-carousel-track {
+            display: flex;
+            align-items: center;
+            transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            will-change: transform;
+            padding: 20px 0;
+            transform-style: preserve-3d;
+        }
+        .cert-card {
+            min-width: 320px;
+            max-width: 320px;
+            height: 380px;
+            background: rgba(15, 20, 40, 0.85);
+            border: 1px solid rgba(100, 120, 200, 0.25);
+            border-radius: 24px;
+            padding: 1.5rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.45);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            flex-shrink: 0;
+            margin: 0 15px;
+            transform: scale(0.8) translateZ(-100px);
+            opacity: 0;
+            transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.6s, box-shadow 0.6s;
+            cursor: pointer;
+            pointer-events: none;
+        }
+        .cert-card.left {
+            transform: scale(0.85) rotateY(25deg) translateZ(-50px);
+            opacity: 0.6;
+            pointer-events: auto;
+        }
+        .cert-card.right {
+            transform: scale(0.85) rotateY(-25deg) translateZ(-50px);
+            opacity: 0.6;
+            pointer-events: auto;
+        }
+        .cert-card:hover {
+            box-shadow: 0 14px 40px rgba(68, 100, 255, 0.3);
+        }
+        .cert-card.center {
+            background: rgba(20, 28, 60, 0.95);
+            border-color: rgba(120, 140, 255, 0.45);
+            transform: scale(1.0) rotateY(0deg) translateZ(0);
+            opacity: 1;
+            z-index: 10;
+            box-shadow: 0 20px 50px rgba(68, 90, 255, 0.4);
+            pointer-events: auto;
+        }
+        .cert-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 5px;
+            font-size: 1.5rem;
+        }
+        .cert-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fff;
+            line-height: 1.3;
+            text-align: center;
+        }
+        .cert-type {
+            font-size: 0.8rem;
+            color: rgba(180,190,230,0.7);
+            font-style: italic;
+            text-align: center;
+        }
+        .cert-date {
+            font-size: 0.75rem;
+            color: rgba(150,170,220,0.65);
+            text-align: center;
+        }
+        .cert-skills {
+            list-style: none;
+            padding: 0;
+            margin: 5px 0 0 0;
+            font-size: 0.8rem;
+            color: rgba(200,210,240,0.85);
+            line-height: 1.4;
+            text-align: left;
+            display: inline-flex;
+            flex-direction: column;
+            gap: 5px;
+            align-self: center;
+        }
+        .cert-skills li {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .cert-skills li i {
+            color: #44aaff;
+            font-size: 0.8rem;
+            width: 14px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        .cert-btn {
+            margin-top: auto;
+            padding: 8px 16px;
+            background: rgba(60, 80, 180, 0.25);
+            border: 1px solid rgba(100, 130, 230, 0.4);
+            border-radius: 20px;
+            color: rgba(180,200,255,0.9);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.25s, border-color 0.25s, color 0.25s;
+            text-align: center;
+            letter-spacing: 0.5px;
+            align-self: center;
+            width: 80%;
+            pointer-events: auto;
+            position: relative;
+            z-index: 20;
+        }
+        .cert-btn:hover {
+            background: rgba(80, 110, 220, 0.45);
+            border-color: rgba(140, 170, 255, 0.7);
+            color: #fff;
+        }
+        
+        /* ActiveTheory Navigation Pill */
+        .at-nav-pill {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(15, 20, 30, 0.75);
+            border: 1px solid rgba(100, 150, 255, 0.2);
+            border-radius: 40px;
+            padding: 0 35px;
+            height: 50px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            cursor: pointer;
+        }
+        .at-btn {
+            color: #fff;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.95rem;
+            letter-spacing: 3px;
+            cursor: none;
+            text-transform: uppercase;
+            transition: opacity 0.3s, color 0.3s;
+            padding: 10px 5px;
+        }
+        .at-btn:hover {
+            opacity: 1;
+            color: #44aaff;
+            text-shadow: 0 0 10px rgba(68, 170, 255, 0.5);
+        }
+        .at-line {
+            width: 50px;
+            height: 1px;
+            background: rgba(255,255,255,0.4);
+            margin: 0 25px;
+        }
+        .cert-nav {
+            display: none;
+        }
+        
+        .blank-box {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+
+        /* ── Experience Grid (5-card compact) ── */
+        .exp-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            width: 100%;
+            max-height: 340px;
+            overflow-y: auto;
+            padding-right: 4px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(68,120,255,0.35) transparent;
+        }
+        .exp-grid::-webkit-scrollbar { width: 4px; }
+        .exp-grid::-webkit-scrollbar-thumb {
+            background: rgba(68,120,255,0.3);
+            border-radius: 4px;
+        }
+        .exp-card {
+            background: rgba(12, 18, 38, 0.7);
+            border: 1px solid rgba(80, 110, 200, 0.2);
+            border-radius: 12px;
+            padding: 0.65rem 0.9rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .exp-card:hover {
+            background: rgba(20, 30, 65, 0.85);
+            border-color: rgba(100, 140, 255, 0.35);
+        }
+        .exp-card-icon {
+            font-size: 0.95rem;
+            color: #6688ff;
+            margin-top: 1px;
+            flex-shrink: 0;
+        }
+        .exp-card-body {
+            flex: 1;
+            min-width: 0;
+        }
+        .exp-card-title {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #e0e8ff;
+            line-height: 1.3;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .exp-card-date {
+            font-size: 0.65rem;
+            color: rgba(140, 160, 220, 0.65);
+            margin-top: 2px;
+        }
+
+        /* ── Dummy Certificate Modal ── */
+        #cert-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,5,20,0.65);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.35s ease;
+            pointer-events: none;
+        }
+        #cert-modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+        .cert-modal-box {
+            background: rgba(14, 20, 50, 0.95);
+            border: 1px solid rgba(100, 140, 255, 0.35);
+            border-radius: 24px;
+            padding: 2.5rem 2rem 2rem;
+            max-width: 480px;
+            width: 92%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+            transform: scale(0.92) translateY(16px);
+            transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        #cert-modal-overlay.active .cert-modal-box {
+            transform: scale(1) translateY(0);
+        }
+        .cert-modal-icon { font-size: 2.8rem; margin-bottom: 1rem; }
+        .cert-modal-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 0.5rem;
+        }
+        .cert-modal-meta {
+            font-size: 0.82rem;
+            color: rgba(160,180,240,0.75);
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+        .cert-modal-badge {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 20px;
+            background: rgba(60,100,255,0.2);
+            border: 1px solid rgba(100,150,255,0.35);
+            color: rgba(180,210,255,0.9);
+            font-size: 0.75rem;
+            margin-bottom: 1.8rem;
+        }
+        .cert-modal-close {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 20px;
+            color: rgba(255,255,255,0.7);
+            padding: 8px 28px;
+            font-size: 0.85rem;
+            cursor: none;
+            transition: background 0.2s, color 0.2s;
+        }
+        .cert-modal-close:hover {
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            header {
+                padding: 1.5rem;
+            }
+
+            .logo {
+                font-size: 1rem;
+            }
+
+            .pagination {
+                right: 1rem;
+                gap: 8px;
+            }
+
+            .dot {
+                width: 6px;
+                height: 6px;
+            }
+
+            .glass-card {
+                padding: 2rem;
+                width: 95%;
+            }
+
+            .glass-title {
+                font-size: 1.4rem;
+            }
+
+            .glass-desc {
+                font-size: 0.95rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .frag-label {
+                font-size: 0.75rem;
+                transform: translate(-50%, calc(-50% + 70px));
+            }
+
+            .cursor-dot,
+            .cursor-outline {
+                display: none;
+            }
+
+            body,
+            html {
+                cursor: auto;
+            }
+
+            .ios-btn {
+                cursor: pointer;
+            }
+            .cert-card { min-width: 180px; max-width: 180px; }
+        }
+
+        /* ── Premium Card Design (Photo-inspired) ── */
+        .premium-card {
+            background: rgba(15, 20, 40, 0.65);
+            border: 1px solid rgba(120, 140, 255, 0.2);
+            border-radius: 24px;
+            padding: 2.5rem 1.8rem;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.3s, box-shadow 0.3s;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .premium-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            border-color: rgba(120, 140, 255, 0.45);
+            box-shadow: 0 20px 50px rgba(68, 90, 255, 0.25);
+        }
+
+        .premium-card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.3;
+            letter-spacing: -0.5px;
+        }
+
+        .premium-card-subtitle {
+            font-size: 0.85rem;
+            color: #88ccff;
+            font-weight: 500;
+            margin-top: -5px;
+            letter-spacing: 0.5px;
+        }
+
+        .premium-card-divider {
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.15), transparent);
+            margin: 5px 0;
+        }
+
+        .premium-card-list {
+            list-style: none;
+            padding: 0;
+            margin: 5px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            text-align: left;
+        }
+
+        .premium-card-list li {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            line-height: 1.4;
+        }
+
+        .premium-card-list li i {
+            color: #44aaff;
+            margin-top: 3px;
+            font-size: 0.95rem;
+        }
+
+        .premium-card-btn {
+            margin-top: auto;
+            background: #ffffff;
+            color: #000000;
+            border: none;
+            padding: 0.85rem 1.5rem;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .premium-card-btn:hover {
+            background: #44aaff;
+            color: #ffffff;
+            transform: scale(1.03);
+            box-shadow: 0 0 20px rgba(68, 170, 255, 0.6);
+        }
+
+        .premium-card-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* ── Responsive Card Grid ── */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            width: 100%;
+            padding: 10px;
+            margin: 1.5rem 0;
+        }
+
+        /* ── Carousel Dot Navigation Styles ── */
+        .cert-nav, .exp-nav {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 15px;
+            pointer-events: auto;
+        }
+
+        .cert-dot, .exp-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.25);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .cert-dot.active, .exp-dot.active {
+            background: #44aaff;
+            transform: scale(1.4);
+            box-shadow: 0 0 10px rgba(68, 170, 255, 0.8);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Intro Overlay -->
+    <div id="intro-overlay"
+        style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 9999; display: flex; justify-content: center; align-items: center;">
+        <div style="color: #fff; font-size: 1.2rem; letter-spacing: 10px; font-weight: 600;" id="intro-text">HAVIEZZE
+        </div>
+    </div>
+
+    <!-- Silau Flash Overlay -->
+    <div id="flash-overlay"></div>
+
+
+
+    <div class="aurora-bg">
+        <div class="aurora-blob blob-1"></div>
+        <div class="aurora-blob blob-2"></div>
+        <div class="aurora-blob blob-3"></div>
+    </div>
+
+    <!-- Custom Cursor (Desktop) -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <!-- WebGL Canvas Containers -->
+    <div id="bg-webgl-container"></div>
+    <div id="fg-webgl-container"></div>
+
+    <!-- Labels Container for Floating Text -->
+    <div id="labels-container"></div>
+
+    <header>
+        <div class="logo">HAVIEZZE</div>
+        <div class="status-container">
+            <div class="status" id="coord-display">SEC: 01 / 13</div>
+        </div>
+    </header>
+
+    <div class="pagination" id="pagination"></div>
+    <div class="scroll-indicator">SCROLL TO EXPLORE</div>
+
+    <main id="scroll-container"></main>
+
+    <!-- Glass Popup -->
+    <div id="frag-popup" class="glass-popup">
+        <div class="glass-card interactive-box" id="popup-card-container" style="pointer-events: auto;">
+            <div class="glass-title" id="popup-title">DATA</div>
+            <p class="glass-desc" id="popup-desc">Loading...</p>
+            <button class="ios-btn interactive" onclick="closePopup()">Close View</button>
+        </div>
+    </div>
+
+    <!-- Detail Explanation Popup -->
+    <div id="detail-popup" class="glass-popup" style="z-index: 110;">
+        <div class="glass-card interactive-box" id="detail-card-container" style="pointer-events: auto; max-width: 500px; padding: 2.5rem 2rem;">
+            <div class="glass-title" id="detail-title" style="font-size: 1.6rem; color: #44aaff; margin-bottom: 1.5rem; text-shadow: 0 0 10px rgba(68,170,255,0.4);">Penjelasan</div>
+            <div class="glass-desc" id="detail-desc" style="text-align: left; font-size: 1rem; line-height: 1.6; color: rgba(255, 255, 255, 0.95); margin-bottom: 2rem; max-height: 50vh; overflow-y: auto;"></div>
+            <button class="ios-btn interactive" style="background: #ffffff; color: #000000; border-radius: 20px; font-weight: bold; width: 100%; border: none; padding: 0.8rem 2rem;" onclick="closeDetailPopup()">Tutup Detail</button>
+        </div>
+    </div>
+
+    <!-- Certificate Dummy Modal -->
+    <div id="cert-modal-overlay">
+        <div class="cert-modal-box">
+            <div class="cert-modal-icon" id="cert-modal-icon"></div>
+            <div class="cert-modal-title" id="cert-modal-title"></div>
+            <div class="cert-modal-meta" id="cert-modal-meta"></div>
+            <div class="cert-modal-badge" id="cert-modal-badge">Sertifikat Resmi</div>
+            <br>
+            <button class="cert-modal-close" onclick="closeCertModal()">Tutup</button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <script>
+        /* ── Certificate Modal (Dummy) ── */
+        function openCertModal(title, type, date, iconClass, iconColor) {
+            document.getElementById('cert-modal-icon').innerHTML = `<i class="${iconClass}" style="color:${iconColor}"></i>`;
+            document.getElementById('cert-modal-title').textContent = title;
+            document.getElementById('cert-modal-meta').innerHTML = `<strong style="color:rgba(200,215,255,0.9)">${type}</strong><br>Diterbitkan: ${date}`;
+            document.getElementById('cert-modal-badge').textContent = type;
+            document.getElementById('cert-modal-overlay').classList.add('active');
+        }
+        function closeCertModal() {
+            document.getElementById('cert-modal-overlay').classList.remove('active');
+        }
+        document.getElementById('cert-modal-overlay').addEventListener('click', function(e) {
+            if (e.target === this) closeCertModal();
+        });
+
+        /* ── Certificate Carousel Init (runs after popup renders) ── */
+        function initCertCarousel() {
+            const track = document.getElementById('cert-track');
+            const nav   = document.getElementById('cert-nav');
+            if (!track || !nav) return;
+            const cards = track.querySelectorAll('.cert-card');
+            const total = cards.length;
+            let current = 0;
+            // The actual card width + margin (320px + 30px margin)
+            const cardW = cards[0] ? cards[0].offsetWidth + 30 : 350;
+
+            nav.innerHTML = '';
+            const dots = [];
+            for (let i = 0; i < total; i++) {
+                const d = document.createElement('div');
+                d.className = 'cert-dot' + (i === 0 ? ' active' : '');
+                d.addEventListener('click', () => {
+                    scrollTo(i);
+                    resetAutoSwipe();
+                });
+                nav.appendChild(d);
+                dots.push(d);
+            }
+
+            function scrollTo(idx) {
+                current = Math.max(0, Math.min(idx, total - 1));
+                const wrapperW = document.querySelector('.cert-carousel-wrapper').offsetWidth;
+                const offset = (wrapperW / 2) - (cardW / 2) - (current * cardW);
+                track.style.transform = `translateX(${offset}px)`;
+                dots.forEach((d, i) => d.classList.toggle('active', i === current));
+                cards.forEach((c, i) => {
+                    c.classList.remove('center', 'left', 'right');
+                    if (i === current) {
+                        c.classList.add('center');
+                    } else if (i === current - 1) {
+                        c.classList.add('left');
+                    } else if (i === current + 1) {
+                        c.classList.add('right');
+                    }
+                });
+            }
+
+            // Click on side cards to center them
+            cards.forEach((c, i) => {
+                c.addEventListener('click', (e) => {
+                    // Don't trigger if they clicked the "View Sertifikat" button
+                    if(e.target.classList.contains('cert-btn')) return;
+                    if (i !== current) {
+                        scrollTo(i);
+                        resetAutoSwipe();
+                    }
+                });
+            });
+
+            // Auto-swipe functionality
+            let autoSwipeInterval;
+            function startAutoSwipe() {
+                autoSwipeInterval = setInterval(() => {
+                    scrollTo(current === total - 1 ? 0 : current + 1);
+                }, 3000);
+            }
+            function resetAutoSwipe() {
+                clearInterval(autoSwipeInterval);
+                startAutoSwipe();
+            }
+
+            // Touch Swipe
+            let startX = 0;
+            track.addEventListener('touchstart', e => { 
+                startX = e.touches[0].clientX; 
+                clearInterval(autoSwipeInterval);
+            }, {passive:true});
+            track.addEventListener('touchend', e => {
+                const diff = startX - e.changedTouches[0].clientX;
+                if (Math.abs(diff) > 40) scrollTo(diff > 0 ? current + 1 : current - 1);
+                startAutoSwipe();
+            }, {passive:true});
+
+            // Mouse Swipe
+            let isDraggingMouse = false;
+            let mouseStartX = 0;
+            track.addEventListener('mousedown', e => {
+                isDraggingMouse = true;
+                mouseStartX = e.clientX;
+                clearInterval(autoSwipeInterval);
+            });
+            window.addEventListener('mouseup', e => {
+                if (!isDraggingMouse) return;
+                isDraggingMouse = false;
+                const diff = mouseStartX - e.clientX;
+                if (Math.abs(diff) > 40) scrollTo(diff > 0 ? current + 1 : current - 1);
+                startAutoSwipe();
+            });
+
+            // Initialize position and start auto-swipe
+            scrollTo(1); // Start on 2nd card (center)
+            startAutoSwipe();
+        }
+
+        /* ── Detail Explanation Popup Functions ── */
+        function openDetailPopup(title, desc, url) {
+            document.getElementById('detail-title').innerText = title;
+            let fullDesc = desc;
+            if (url) {
+                fullDesc += `<div style="text-align: center; margin-top: 2rem;">
+                    <a href="${url}" target="_blank" class="social-btn interactive" style="display:inline-flex; width:auto; padding: 0.8rem 2rem; background: #44aaff; color: #fff; border-radius: 30px; font-weight: bold; text-decoration: none; box-shadow: 0 0 15px rgba(68,170,255,0.4); cursor: none;"><i class="fas fa-external-link-alt"></i> Kunjungi Tautan</a>
+                </div>`;
+            }
+            document.getElementById('detail-desc').innerHTML = fullDesc;
+            
+            const popup = document.getElementById('detail-popup');
+            const card = document.getElementById('detail-card-container');
+            
+            gsap.set(popup, { opacity: 0, display: "flex", visibility: "visible", pointerEvents: "auto" });
+            gsap.set(card, { scale: 0.8, y: 30, opacity: 0 });
+            
+            gsap.to(popup, { opacity: 1, duration: 0.5, ease: "power2.out" });
+            gsap.to(card, { scale: 1, y: 0, opacity: 1, duration: 0.5, ease: "back.out(1.2)" });
+            
+            // Re-apply hover effect for custom cursor if present
+            if (typeof cursorOutline !== 'undefined' && cursorOutline) {
+                card.querySelectorAll('.interactive').forEach(el => {
+                    el.addEventListener('mouseenter', () => {
+                        cursorOutline.style.width = '60px';
+                        cursorOutline.style.height = '60px';
+                        cursorOutline.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+                        cursorOutline.style.borderColor = 'rgba(255, 255, 255, 0.4)';
+                    });
+                    el.addEventListener('mouseleave', () => {
+                        cursorOutline.style.width = '40px';
+                        cursorOutline.style.height = '40px';
+                        cursorOutline.style.backgroundColor = 'rgba(255,255,255,0.05)';
+                        cursorOutline.style.borderColor = 'rgba(255,255,255,0.3)';
+                    });
+                });
+            }
+        }
+        
+        function closeDetailPopup() {
+            const popup = document.getElementById('detail-popup');
+            const card = document.getElementById('detail-card-container');
+            
+            gsap.to(card, {
+                scale: 0.9,
+                y: 20,
+                opacity: 0,
+                duration: 0.4,
+                ease: "power2.in"
+            });
+            
+            gsap.to(popup, {
+                opacity: 0,
+                duration: 0.4,
+                ease: "power2.inOut",
+                onComplete: () => {
+                    popup.classList.remove('active');
+                    gsap.set(card, { clearProps: "all" });
+                    gsap.set(popup, { clearProps: "all" });
+                }
+            });
+        }
+
+        /* ── Experience Carousel Init ── */
+        function initExpCarousel() {
+            const track = document.getElementById('exp-track');
+            const nav   = document.getElementById('exp-nav');
+            if (!track || !nav) return;
+            const cards = track.querySelectorAll('.cert-card'); // Reuses cert-card class for identical layout
+            const total = cards.length;
+            let current = 0;
+            const cardW = cards[0] ? cards[0].offsetWidth + 30 : 350;
+
+            nav.innerHTML = '';
+            const dots = [];
+            for (let i = 0; i < total; i++) {
+                const d = document.createElement('div');
+                d.className = 'exp-dot' + (i === 0 ? ' active' : '');
+                d.addEventListener('click', () => {
+                    scrollTo(i);
+                    resetAutoSwipe();
+                });
+                nav.appendChild(d);
+                dots.push(d);
+            }
+
+            function scrollTo(idx) {
+                current = Math.max(0, Math.min(idx, total - 1));
+                const wrapper = document.querySelector('.cert-carousel-wrapper'); // Reuses cert wrapper class
+                if (!wrapper) return;
+                const wrapperW = wrapper.offsetWidth;
+                const offset = (wrapperW / 2) - (cardW / 2) - (current * cardW);
+                track.style.transform = `translateX(${offset}px)`;
+                dots.forEach((d, i) => d.classList.toggle('active', i === current));
+                cards.forEach((c, i) => {
+                    c.classList.remove('center', 'left', 'right');
+                    if (i === current) {
+                        c.classList.add('center');
+                    } else if (i === current - 1) {
+                        c.classList.add('left');
+                    } else if (i === current + 1) {
+                        c.classList.add('right');
+                    }
+                });
+            }
+
+            // Click on side cards to center them
+            cards.forEach((c, i) => {
+                c.addEventListener('click', (e) => {
+                    if(e.target.classList.contains('exp-btn')) return;
+                    if (i !== current) {
+                        scrollTo(i);
+                        resetAutoSwipe();
+                    }
+                });
+            });
+
+            // Auto-swipe functionality
+            let autoSwipeInterval;
+            function startAutoSwipe() {
+                autoSwipeInterval = setInterval(() => {
+                    scrollTo(current === total - 1 ? 0 : current + 1);
+                }, 3000);
+            }
+            function resetAutoSwipe() {
+                clearInterval(autoSwipeInterval);
+                startAutoSwipe();
+            }
+
+            // Touch Swipe
+            let startX = 0;
+            track.addEventListener('touchstart', e => { 
+                startX = e.touches[0].clientX; 
+                clearInterval(autoSwipeInterval);
+            }, {passive:true});
+            track.addEventListener('touchend', e => {
+                const diff = startX - e.changedTouches[0].clientX;
+                if (Math.abs(diff) > 40) scrollTo(diff > 0 ? current + 1 : current - 1);
+                startAutoSwipe();
+            }, {passive:true});
+
+            // Mouse Swipe
+            let isDraggingMouse = false;
+            let mouseStartX = 0;
+            track.addEventListener('mousedown', e => {
+                isDraggingMouse = true;
+                mouseStartX = e.clientX;
+                clearInterval(autoSwipeInterval);
+            });
+            window.addEventListener('mouseup', e => {
+                if (!isDraggingMouse) return;
+                isDraggingMouse = false;
+                const diff = mouseStartX - e.clientX;
+                if (Math.abs(diff) > 40) scrollTo(diff > 0 ? current + 1 : current - 1);
+                startAutoSwipe();
+            });
+
+            scrollTo(1); // Start on 2nd card
+            startAutoSwipe();
+        }
+    </script>
+
+    <script>
+        let isMobile = window.innerWidth < 768;
+
+
+        // --- Custom Cursor ---
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+
+        let mouseX = window.innerWidth / 2;
+        let mouseY = window.innerHeight / 2;
+        let outlineX = mouseX;
+        let outlineY = mouseY;
+
+        if (!isMobile) {
+            window.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+                cursorDot.style.left = `${mouseX}px`;
+                cursorDot.style.top = `${mouseY}px`;
+            });
+
+            function animateCursor() {
+                let distX = mouseX - outlineX;
+                let distY = mouseY - outlineY;
+                outlineX += distX * 0.25;
+                outlineY += distY * 0.25;
+                cursorOutline.style.left = `${outlineX}px`;
+                cursorOutline.style.top = `${outlineY}px`;
+                requestAnimationFrame(animateCursor);
+            }
+            animateCursor();
+
+            document.querySelectorAll('.interactive').forEach(el => {
+                el.addEventListener('mouseenter', () => {
+                    cursorOutline.style.width = '60px';
+                    cursorOutline.style.height = '60px';
+                    cursorOutline.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+                    cursorOutline.style.borderColor = 'rgba(255, 255, 255, 0.4)';
+                });
+                el.addEventListener('mouseleave', () => {
+                    cursorOutline.style.width = '40px';
+                    cursorOutline.style.height = '40px';
+                    cursorOutline.style.backgroundColor = 'rgba(255,255,255,0.05)';
+                    cursorOutline.style.borderColor = 'rgba(255,255,255,0.3)';
+                });
+            });
+        }
+
+        const sectionData = [
+            { title: "PERMATA KEHIDUPAN", desc: "Sebuah entitas sempurna berbentuk berlian. Inti dari berbagai pengalaman yang mengkristal.", icon: "fas fa-gem" },
+            { title: "PECAHAN MASA LALU", desc: "Berlian mulai terfragmentasi. Setiap keping mewakili cerita unik. Klik pada pecahan untuk mengungkap.", icon: "fas fa-layer-group" },
+            {
+                title: "IDENTITAS DIRI",
+                desc: "Nama saya Muhammad Firman Hafiz, berusia 18 tahun dan merupakan anak tunggal. Lulusan SMK Taruna Jaya Prawira Tuban, jurusan rekayasa perangkat lunak. Dalam 3 Tahun terakhir saya mempelajari tentang Data Analyst dan Pasar Modal.",
+                image: "assets/profil.jpeg",
+                layout: "right-image",
+                icon: "fas fa-fingerprint"
+            },
+            {
+                title: "TENTANG SAYA",
+                desc: "Saya lulusan SMK, Jurusan Rekayasa Perangkat Lunak, Saya fokus pada integrasi antara sistem, data, dan analisis keuangan untuk mendukung kebutuhan bisnis secara menyeluruh. Memiliki dasar teknis dalam SQL, PHP, dan Laravel, saya terbiasa membangun serta mengelola sistem berbasis data sekaligus menyusun model keuangan terintegrasi yang mencakup laporan laba rugi, neraca, arus kas, hingga proyeksi bisnis jangka menengah. Saya juga menangani pengolahan dan penataan data agar lebih terstruktur dan siap digunakan, serta menyajikannya dalam bentuk dashboard yang memudahkan pemantauan kinerja dan pengambilan keputusan. Di sisi operasional, saya mengembangkan automasi proses seperti payroll dan administrasi HR untuk meningkatkan efisiensi dan akurasi, serta melakukan analisis biaya guna mengidentifikasi peluang perbaikan margin.2 Tahun Pengalaman di pasar saham turut memperkuat pendekatan saya dalam melihat data, menilai kelayakan, dan memahami nilai dari sebuah keputusan bisnis secara lebih terukur.",
+                image: "assets/tentang.jpeg",
+                layout: "top-image",
+                icon: "fas fa-address-card"
+            },
+            { title: "SKIL / KEMAMPUAN", desc: `<div class="info-card" style="text-align:center;">Klik pecahan permata ini untuk mengungkap kategori kemampuan dan skil yang saya miliki.</div>`, layout: "default", icon: "fas fa-sliders" },
+            { title: "PENDIDIKAN", desc: ``, icon: "fas fa-graduation-cap" },
+            { title: "PENGALAMAN", desc: ``, icon: "fas fa-briefcase" },
+            { title: "SERTIFIKAT", desc: `<div style="text-align:left"><div class="cert-carousel-wrapper"><div class="cert-carousel-track" id="cert-track"><div class="cert-card"><div class="cert-icon" style="color:#4CAF50"><i class="fas fa-calculator"></i></div><div class="cert-title">KSR Matematika</div><div class="cert-type">Kompetisi Sains</div><div class="cert-date">2024</div><ul class="cert-skills"><li><i class="fas fa-square-root-alt"></i> Matematika Tingkat Lanjut</li><li><i class="fas fa-puzzle-piece"></i> Problem Solving</li></ul><button class="cert-btn" onclick="openCertModal('KSR Matematika','Kompetisi Sains','2024','fas fa-calculator','#4CAF50')">View Sertifikat</button></div><div class="cert-card center"><div class="cert-icon" style="color:#2196F3"><i class="fas fa-globe-asia"></i></div><div class="cert-title">Top 20 OSI Matematika Jawa Timur</div><div class="cert-type">Olimpiade Sains Indonesia</div><div class="cert-date">2024</div><ul class="cert-skills"><li><i class="fas fa-trophy"></i> Peringkat 20 Besar Provinsi</li><li><i class="fas fa-brain"></i> Analisis &amp; Logika</li></ul><button class="cert-btn" onclick="openCertModal('Top 20 OSI Matematika Jawa Timur','Olimpiade Sains Indonesia','2024','fas fa-globe-asia','#2196F3')">View Sertifikat</button></div><div class="cert-card"><div class="cert-icon" style="color:#9C27B0"><i class="fas fa-trophy"></i></div><div class="cert-title">Top 8 CHTT</div><div class="cert-type">Kompetisi Nasional</div><div class="cert-date">Desember 2024</div><ul class="cert-skills"><li><i class="fas fa-brain"></i> Logika &amp; Analisis</li><li><i class="fas fa-medal"></i> Top 8 Nasional</li></ul><button class="cert-btn" onclick="openCertModal('Top 8 CHTT','Kompetisi Nasional','Desember 2024','fas fa-trophy','#9C27B0')">View Sertifikat</button></div><div class="cert-card"><div class="cert-icon" style="color:#FF9800"><i class="fas fa-crown"></i></div><div class="cert-title">Juara 1 AC GTV</div><div class="cert-type">Kompetisi Akademik</div><div class="cert-date">2025</div><ul class="cert-skills"><li><i class="fas fa-award"></i> Juara Pertama</li><li><i class="fas fa-spell-check"></i> General Test &amp; Verbal</li></ul><button class="cert-btn" onclick="openCertModal('Juara 1 AC GTV','Kompetisi Akademik','2025','fas fa-crown','#FF9800')">View Sertifikat</button></div><div class="cert-card"><div class="cert-icon" style="color:#00BCD4"><i class="fas fa-building-columns"></i></div><div class="cert-title">Magang IPDP Tuban</div><div class="cert-type">Sertifikat Magang</div><div class="cert-date">2025</div><ul class="cert-skills"><li><i class="fas fa-file-invoice-dollar"></i> Finance &amp; Data Analysis</li><li><i class="fas fa-briefcase"></i> Pengalaman Industri</li></ul><button class="cert-btn" onclick="openCertModal('Magang IPDP Tuban','Sertifikat Magang','2025','fas fa-building-columns','#00BCD4')">View Sertifikat</button></div><div class="cert-card"><div class="cert-icon" style="color:#4CAF50"><i class="fas fa-calculator"></i></div><div class="cert-title">KSR Matematika</div><div class="cert-type">Kompetisi Sains</div><div class="cert-date">2025</div><ul class="cert-skills"><li><i class="fas fa-square-root-alt"></i> Matematika Tingkat Lanjut</li><li><i class="fas fa-puzzle-piece"></i> Problem Solving</li></ul><button class="cert-btn" onclick="openCertModal('KSR Matematika','Kompetisi Sains','2025','fas fa-calculator','#4CAF50')">View Sertifikat</button></div><div class="cert-card"><div class="cert-icon" style="color:#00BCD4"><i class="fas fa-landmark"></i></div><div class="cert-title">Magang DPMPTSP Tuban</div><div class="cert-type">Sertifikat Magang</div><div class="cert-date">Juli 2025</div><ul class="cert-skills"><li><i class="fas fa-landmark"></i> Administrasi Pemerintahan</li><li><i class="fas fa-users-gear"></i> Data &amp; Pelayanan Publik</li></ul><button class="cert-btn" onclick="openCertModal('Magang DPMPTSP Tuban','Sertifikat Magang','Juli 2025','fas fa-landmark','#00BCD4')">View Sertifikat</button></div><div class="cert-card"><div class="cert-icon" style="color:#3F51B5"><i class="fas fa-database"></i></div><div class="cert-title">IT Data Analytics</div><div class="cert-type">Sertifikat Kompetensi</div><div class="cert-date">Januari 2026</div><ul class="cert-skills"><li><i class="fas fa-chart-line"></i> Data Analysis</li><li><i class="fas fa-chart-pie"></i> Business Intelligence</li></ul><button class="cert-btn" onclick="openCertModal('IT Data Analytics','Sertifikat Kompetensi','Januari 2026','fas fa-database','#3F51B5')">View Sertifikat</button></div><div class="cert-card"><div class="cert-icon" style="color:#E91E63"><i class="fas fa-bullhorn"></i></div><div class="cert-title">IT Digital Marketing</div><div class="cert-type">Sertifikat Kompetensi</div><div class="cert-date">Maret 2026</div><ul class="cert-skills"><li><i class="fas fa-bullhorn"></i> Digital Marketing Strategy</li><li><i class="fas fa-search-dollar"></i> Social Media &amp; SEO</li></ul><button class="cert-btn" onclick="openCertModal('IT Digital Marketing','Sertifikat Kompetensi','Maret 2026','fas fa-bullhorn','#E91E63')">View Sertifikat</button></div></div></div><div class="cert-nav" id="cert-nav"></div></div>`, icon: "fas fa-award" },
+            { title: "PENGALAMAN MAGANG", desc: ``, icon: "fas fa-briefcase-clock" },
+            { title: "PORTOFOLIO", desc: ``, icon: "fas fa-folder-open" },
+            { title: "BISNIS", desc: ``, icon: "fas fa-chart-line" },
+            { title: "MEDIA SOSIAL", desc: `<div class="info-card" style="text-align:center;"><div style="margin-bottom: 1.5rem; color: #fff;">Temukan saya di media sosial atau hubungi via WhatsApp:</div><div style="display: flex; flex-direction: column; align-items: center;"><a href="https://www.linkedin.com/in/muhammad-firman-hafiz-123456789abc?" target="_blank" class="social-btn interactive"><i class="fab fa-linkedin"></i> LinkedIn</a><a href="https://www.instagram.com/haviezze?igsh=YTd1OGpiOHRydWo3&utm_source=qr" target="_blank" class="social-btn interactive"><i class="fab fa-instagram"></i> Instagram</a><a href="https://wa.me/6285707393503" target="_blank" class="social-btn interactive" style="background: rgba(37, 211, 102, 0.2); border-color: #25D366; color: #fff;"><i class="fab fa-whatsapp"></i> WhatsApp</a><a href="https://linktr.ee/Haviezze" target="_blank" class="social-btn interactive"><i class="fab fa-linktree"></i> Linktree</a></div></div>`, icon: "fas fa-share-nodes" },
+            { title: "SEMPURNA KEMBALI", desc: "Kristal yang terfragmentasi kini menyatu kembali secara utuh. Melambangkan integritas dan kematangan dari seluruh perjalanan pengalaman.", icon: "fas fa-gem" }
+        ];
+        const maxSections = sectionData.length;
+
+        const scrollContainer = document.getElementById('scroll-container');
+        const pagContainer = document.getElementById('pagination');
+
+        // Prevent section changes when scrolling the pagination container
+        pagContainer.addEventListener('wheel', (e) => {
+            e.stopPropagation();
+        }, { passive: false });
+
+        pagContainer.addEventListener('touchmove', (e) => {
+            e.stopPropagation();
+        }, { passive: false });
+
+
+        for (let i = 0; i < maxSections; i++) {
+            let sec = document.createElement('section');
+            sec.className = `section ${i === 0 ? 'active' : ''}`;
+            sec.dataset.index = i;
+            scrollContainer.appendChild(sec);
+
+            let dotWrapper = document.createElement('div');
+            dotWrapper.className = 'dot-wrapper';
+
+            if (i >= 2) {
+                let label = document.createElement('div');
+                label.className = 'dot-label';
+                label.innerText = sectionData[i].title;
+                dotWrapper.appendChild(label);
+            }
+
+            let dot = document.createElement('div');
+            dot.className = `dot interactive ${i === 0 ? 'active' : ''}`;
+            dot.addEventListener('click', () => goToSection(i));
+
+            dotWrapper.appendChild(dot);
+            pagContainer.appendChild(dotWrapper);
+        }
+
+        function closePopup() {
+            const popup = document.getElementById('frag-popup');
+            const card = document.getElementById('popup-card-container');
+            
+            gsap.to(card, {
+                scale: 0.9,
+                y: 20,
+                opacity: 0,
+                duration: 0.4,
+                ease: "power2.in"
+            });
+            
+            gsap.to(popup, {
+                opacity: 0,
+                duration: 0.4,
+                ease: "power2.inOut",
+                onComplete: () => {
+                    popup.classList.remove('active');
+                    gsap.set(card, { clearProps: "all" });
+                    gsap.set(popup, { clearProps: "all" });
+                }
+            });
+        }
+
+        function triggerAuraAnimation(callback) {
+            const container = document.createElement('div');
+            container.style.position = 'fixed';
+            container.style.top = '0'; container.style.left = '0';
+            container.style.width = '100vw'; container.style.height = '100vh';
+            container.style.pointerEvents = 'none';
+            container.style.zIndex = '9999';
+            document.body.appendChild(container);
+
+            for(let i=0; i<60; i++) {
+                let p = document.createElement('div');
+                p.style.position = 'absolute';
+                p.style.bottom = '-10%';
+                p.style.left = (Math.random() * 100) + '%';
+                p.style.width = (Math.random() * 3 + 1) + 'px';
+                p.style.height = (Math.random() * 60 + 30) + 'px';
+                p.style.background = 'linear-gradient(to top, transparent, rgba(100, 200, 255, 0.9), transparent)';
+                p.style.borderRadius = '50%';
+                p.style.opacity = Math.random() * 0.6 + 0.4;
+                p.style.filter = 'blur(2px)';
+                container.appendChild(p);
+
+                gsap.to(p, {
+                    y: -window.innerHeight * 1.5,
+                    duration: Math.random() * 1.5 + 0.8,
+                    ease: "power2.in",
+                    opacity: 0,
+                    delay: Math.random() * 0.3
+                });
+            }
+
+            setTimeout(() => {
+                container.remove();
+                if(callback) callback();
+            }, 1200);
+        }
+
+        function closePopupWithAura(e) {
+            if(e) e.stopPropagation();
+            
+            const popup = document.getElementById('frag-popup');
+            const card = document.getElementById('popup-card-container');
+            
+            gsap.to(card, {
+                scale: 0.8,
+                y: 30,
+                opacity: 0,
+                duration: 0.5,
+                ease: "power2.in"
+            });
+            
+            gsap.to(popup, {
+                opacity: 0,
+                duration: 0.6,
+                ease: "power2.inOut",
+                onComplete: () => {
+                    popup.classList.remove('active');
+                    gsap.set(card, { clearProps: "all" });
+                    gsap.set(popup, { clearProps: "all" });
+                }
+            });
+            
+            triggerAuraAnimation();
+        }
+        
+        function viewAllCertificates(e) {
+            if(e) e.stopPropagation();
+            triggerAuraAnimation(() => {
+                window.open('https://drive.google.com/drive/folders/19x_LCEbl2zaA9rEiNYwz2XCgiCVG02Bg?usp=sharing', '_blank');
+            });
+        }
+
+        function showPopup(index) {
+            let dataIndex = index + 2;
+            if (index === -1) dataIndex = 0;
+            if (index === -2) dataIndex = 1;
+
+            const data = sectionData[dataIndex];
+            if (data) {
+                const popupContainer = document.getElementById('popup-card-container');
+                let html = '';
+
+                const iconHtml = data.icon ? `<i class="${data.icon}" style="margin-right: 12px; color: #44aaff;"></i>` : '';
+
+                if (data.layout === 'right-image') {
+                    popupContainer.style.maxWidth = '800px';
+                    popupContainer.style.textAlign = 'left';
+                    popupContainer.style.padding = isMobile ? '1.5rem' : '2rem';
+                    popupContainer.classList.remove('blank-box');
+                    html = `
+                        <div style="display: flex; gap: 2rem; align-items: center; flex-wrap: wrap-reverse;">
+                            <div style="flex: 1; min-width: 250px;">
+                                <div class="glass-title" style="text-align: left; margin-bottom: 1rem;">${iconHtml}${data.title}</div>
+                                <p class="glass-desc" style="text-align: left; margin-bottom: 2rem; line-height: 1.6;">${data.desc}</p>
+                                <button class="ios-btn interactive" onclick="closePopup()">Close View</button>
+                            </div>
+                            <div style="flex: 1; min-width: 250px; text-align: center;">
+                                <img src="${data.image}" alt="${data.title}" style="max-width: 100%; max-height: ${isMobile ? '200px' : '300px'}; object-fit: cover; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+                            </div>
+                        </div>
+                    `;
+                } else if (data.layout === 'top-image') {
+                    popupContainer.style.maxWidth = '500px';
+                    popupContainer.style.textAlign = 'center';
+                    popupContainer.style.padding = isMobile ? '1.5rem' : '3rem';
+                    popupContainer.classList.remove('blank-box');
+                    html = `
+                        <img src="${data.image}" alt="${data.title}" style="width: 100%; max-height: ${isMobile ? '180px' : '250px'}; object-fit: cover; border-radius: 20px; margin-bottom: 1.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+                        <div class="glass-title" style="margin-bottom: 1rem;">${iconHtml}${data.title}</div>
+                        <p class="glass-desc" style="margin-bottom: ${isMobile ? '1.5rem' : '2.5rem'}; line-height: 1.6; text-align: ${isMobile ? 'justify' : 'center'};">${data.desc}</p>
+                        <button class="ios-btn interactive" onclick="closePopup()">Close View</button>
+                    `;
+                } else if (data.title === "PENDIDIKAN") {
+                    popupContainer.style.maxWidth = '1100px';
+                    popupContainer.style.textAlign = 'center';
+                    popupContainer.style.padding = '0';
+                    popupContainer.classList.add('blank-box');
+                    
+                    let cardsHtml = educationData.map(edu => {
+                        let listHtml = edu.details.map(d => `<li><i class="${d.icon}"></i> ${d.text}</li>`).join('');
+                        let escapedExp = edu.explanation.replace(/'/g, "\\'");
+                        return `
+                            <div class="premium-card">
+                                <div class="premium-card-title" style="min-height: 50px; display: flex; align-items: center; justify-content: center;">${edu.title}</div>
+                                <div class="premium-card-subtitle">${edu.subtitle}</div>
+                                <div class="premium-card-divider"></div>
+                                <ul class="premium-card-list">
+                                    ${listHtml}
+                                </ul>
+                                <button class="premium-card-btn interactive" onclick="openDetailPopup('${edu.title}', '${escapedExp}')">Penjelasan</button>
+                            </div>
+                        `;
+                    }).join('');
+                    
+                    html = `
+                        <div class="glass-title" style="margin-bottom: 1.5rem; font-size: 2.5rem; text-shadow: 0 0 20px rgba(68,170,255,0.8);">${data.title}</div>
+                        <div class="card-grid">
+                            ${cardsHtml}
+                        </div>
+                        <div style="text-align: center; margin-top: 1.5rem;">
+                            <div class="at-nav-pill interactive" onclick="closePopup()">
+                                <div class="at-btn">CLOSE VIEW</div>
+                            </div>
+                        </div>
+                    `;
+                } else if (data.title === "PENGALAMAN") {
+                    popupContainer.style.maxWidth = '1050px';
+                    popupContainer.style.textAlign = 'center';
+                    popupContainer.style.padding = '0';
+                    popupContainer.classList.add('blank-box');
+                    
+                    let carouselCardsHtml = experienceData.map((exp, idx) => {
+                        let listHtml = exp.details.map(d => `<li><i class="${d.icon}"></i> ${d.text}</li>`).join('');
+                        let escapedExp = exp.explanation.replace(/'/g, "\\'");
+                        return `
+                            <div class="cert-card ${idx === 1 ? 'center' : (idx === 0 ? 'left' : (idx === 2 ? 'right' : ''))}">
+                                <div class="cert-icon" style="color:${exp.color}"><i class="${exp.icon}"></i></div>
+                                <div class="cert-title" style="min-height: 48px; display: flex; align-items: center; justify-content: center;">${exp.title}</div>
+                                <div class="cert-type">${exp.category}</div>
+                                <div class="cert-date">${exp.date}</div>
+                                <ul class="cert-skills">
+                                    ${listHtml}
+                                </ul>
+                                <button class="cert-btn exp-btn" onclick="openDetailPopup('${exp.title}', '${escapedExp}')">Penjelasan</button>
+                            </div>
+                        `;
+                    }).join('');
+                    
+                    html = `
+                        <div class="glass-title" style="margin-bottom: 0.5rem; font-size: 2.5rem; text-shadow: 0 0 20px rgba(68,170,255,0.8);">${data.title}</div>
+                        <div class="cert-carousel-wrapper">
+                            <div class="cert-carousel-track" id="exp-track">
+                                ${carouselCardsHtml}
+                            </div>
+                        </div>
+                        <div class="cert-nav" id="exp-nav"></div>
+                        <div style="text-align: center; margin-top: 1.5rem;">
+                            <div class="at-nav-pill interactive" onclick="closePopupWithAura(event)">
+                                <div class="at-btn">CLOSE VIEW</div>
+                            </div>
+                        </div>
+                    `;
+                } else if (data.title === "SERTIFIKAT") {
+                    popupContainer.style.maxWidth = '1050px';
+                    popupContainer.style.textAlign = 'center';
+                    popupContainer.style.padding = '0';
+                    popupContainer.classList.add('blank-box');
+                    html = `
+                        <div class="glass-title" style="margin-bottom: 0.5rem; font-size: 2.5rem; text-shadow: 0 0 20px rgba(68,170,255,0.8);">${data.title}</div>
+                        ${data.desc}
+                        <div style="text-align: center; margin-top: 1.5rem;">
+                            <div class="at-nav-pill interactive">
+                                <div class="at-btn" onclick="closePopupWithAura(event)">CLOSE VIEW</div>
+                                <div class="at-line"></div>
+                                <div class="at-btn" onclick="viewAllCertificates(event)">VIEW ALL</div>
+                            </div>
+                        </div>
+                    `;
+                } else if (data.title === "PENGALAMAN MAGANG") {
+                    popupContainer.style.maxWidth = '800px';
+                    popupContainer.style.textAlign = 'center';
+                    popupContainer.style.padding = '0';
+                    popupContainer.classList.add('blank-box');
+                    
+                    let cardsHtml = internshipData.map(intern => {
+                        let listHtml = intern.details.map(d => `<li><i class="${d.icon}"></i> ${d.text}</li>`).join('');
+                        let escapedExp = intern.explanation.replace(/'/g, "\\'");
+                        return `
+                            <div class="premium-card">
+                                <div class="premium-card-title" style="min-height: 50px; display: flex; align-items: center; justify-content: center;">${intern.title}</div>
+                                <div class="premium-card-subtitle">${intern.subtitle}</div>
+                                <div class="premium-card-divider"></div>
+                                <ul class="premium-card-list">
+                                    ${listHtml}
+                                </ul>
+                                <button class="premium-card-btn interactive" onclick="openDetailPopup('${intern.title}', '${escapedExp}')">Penjelasan</button>
+                            </div>
+                        `;
+                    }).join('');
+                    
+                    html = `
+                        <div class="glass-title" style="margin-bottom: 1.5rem; font-size: 2.5rem; text-shadow: 0 0 20px rgba(68,170,255,0.8);">${data.title}</div>
+                        <div class="card-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); max-width: 650px; margin: 0 auto;">
+                            ${cardsHtml}
+                        </div>
+                        <div style="text-align: center; margin-top: 1.5rem;">
+                            <div class="at-nav-pill interactive" onclick="closePopup()">
+                                <div class="at-btn">CLOSE VIEW</div>
+                            </div>
+                        </div>
+                    `;
+                } else if (data.title === "PORTOFOLIO") {
+                    popupContainer.style.maxWidth = '800px';
+                    popupContainer.style.textAlign = 'center';
+                    popupContainer.style.padding = '0';
+                    popupContainer.classList.add('blank-box');
+                    
+                    let cardsHtml = portfolioData.map(port => {
+                        let listHtml = port.details.map(d => `<li><i class="${d.icon}"></i> ${d.text}</li>`).join('');
+                        let escapedExp = port.explanation.replace(/'/g, "\\'");
+                        return `
+                            <div class="premium-card">
+                                <div class="premium-card-title" style="min-height: 50px; display: flex; align-items: center; justify-content: center;">${port.title}</div>
+                                <div class="premium-card-subtitle">${port.subtitle}</div>
+                                <div class="premium-card-divider"></div>
+                                <ul class="premium-card-list">
+                                    ${listHtml}
+                                </ul>
+                                <button class="premium-card-btn interactive" onclick="openDetailPopup('${port.title}', '${escapedExp}', '${port.url}')">Penjelasan</button>
+                            </div>
+                        `;
+                    }).join('');
+                    
+                    html = `
+                        <div class="glass-title" style="margin-bottom: 1.5rem; font-size: 2.5rem; text-shadow: 0 0 20px rgba(68,170,255,0.8);">${data.title}</div>
+                        <div class="card-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); max-width: 650px; margin: 0 auto;">
+                            ${cardsHtml}
+                        </div>
+                        <div style="text-align: center; margin-top: 1.5rem;">
+                            <div class="at-nav-pill interactive" onclick="closePopup()">
+                                <div class="at-btn">CLOSE VIEW</div>
+                            </div>
+                        </div>
+                    `;
+                } else if (data.title === "BISNIS") {
+                    popupContainer.style.maxWidth = '800px';
+                    popupContainer.style.textAlign = 'center';
+                    popupContainer.style.padding = '0';
+                    popupContainer.classList.add('blank-box');
+                    
+                    let cardsHtml = businessData.map(biz => {
+                        let listHtml = biz.details.map(d => `<li><i class="${d.icon}"></i> ${d.text}</li>`).join('');
+                        let escapedExp = biz.explanation.replace(/'/g, "\\'");
+                        let urlParam = biz.url ? `, '${biz.url}'` : '';
+                        return `
+                            <div class="premium-card">
+                                <div class="premium-card-title" style="min-height: 50px; display: flex; align-items: center; justify-content: center;">${biz.title}</div>
+                                <div class="premium-card-subtitle">${biz.subtitle}</div>
+                                <div class="premium-card-divider"></div>
+                                <ul class="premium-card-list">
+                                    ${listHtml}
+                                </ul>
+                                <button class="premium-card-btn interactive" onclick="openDetailPopup('${biz.title}', '${escapedExp}'${urlParam})">Penjelasan</button>
+                            </div>
+                        `;
+                    }).join('');
+                    
+                    html = `
+                        <div class="glass-title" style="margin-bottom: 1.5rem; font-size: 2.5rem; text-shadow: 0 0 20px rgba(68,170,255,0.8);">${data.title}</div>
+                        <div class="card-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); max-width: 650px; margin: 0 auto;">
+                            ${cardsHtml}
+                        </div>
+                        <div style="text-align: center; margin-top: 1.5rem;">
+                            <div class="at-nav-pill interactive" onclick="closePopup()">
+                                <div class="at-btn">CLOSE VIEW</div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    popupContainer.style.maxWidth = '500px';
+                    popupContainer.style.textAlign = 'center';
+                    popupContainer.style.padding = isMobile ? '1.5rem' : '3rem';
+                    popupContainer.classList.remove('blank-box');
+                    html = `
+                        <div class="glass-title" style="margin-bottom: 1rem;">${iconHtml}${data.title}</div>
+                        <p class="glass-desc" style="margin-bottom: ${isMobile ? '1.5rem' : '2.5rem'}; line-height: 1.6; text-align: ${isMobile ? 'justify' : 'center'};">${data.desc}</p>
+                        <button class="ios-btn interactive" onclick="closePopup()">Close View</button>
+                    `;
+                }
+
+                popupContainer.innerHTML = html;
+
+                // Animate opening of the popup with GSAP (smooth fade + scale)
+                const popup = document.getElementById('frag-popup');
+                
+                gsap.set(popup, { opacity: 0, display: "flex", visibility: "visible", pointerEvents: "auto" });
+                gsap.set(popupContainer, { scale: 0.8, y: 30, opacity: 0 });
+                
+                popup.classList.add('active');
+                
+                gsap.to(popup, {
+                    opacity: 1,
+                    duration: 0.5,
+                    ease: "power2.out"
+                });
+                
+                gsap.to(popupContainer, {
+                    scale: 1,
+                    y: 0,
+                    opacity: 1,
+                    duration: 0.5,
+                    ease: "back.out(1.2)"
+                });
+
+                // Apply custom cursor hover listeners to newly created interactive elements
+                if (typeof cursorOutline !== 'undefined' && cursorOutline) {
+                    popupContainer.querySelectorAll('.interactive').forEach(el => {
+                        el.addEventListener('mouseenter', () => {
+                            cursorOutline.style.width = '60px';
+                            cursorOutline.style.height = '60px';
+                            cursorOutline.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+                            cursorOutline.style.borderColor = 'rgba(255, 255, 255, 0.4)';
+                        });
+                        el.addEventListener('mouseleave', () => {
+                            cursorOutline.style.width = '40px';
+                            cursorOutline.style.height = '40px';
+                            cursorOutline.style.backgroundColor = 'rgba(255,255,255,0.05)';
+                            cursorOutline.style.borderColor = 'rgba(255,255,255,0.3)';
+                        });
+                    });
+                }
+
+                // Initialize the carousels if this popup contains the track elements
+                if (html.includes('cert-track')) {
+                    setTimeout(initCertCarousel, 50);
+                }
+                if (html.includes('exp-track')) {
+                    setTimeout(initExpCarousel, 50);
+                }
+            }
+        }
+
+        function triggerSilau() {
+            gsap.fromTo('#flash-overlay',
+                { opacity: 0.8 },
+                { opacity: 0, duration: 0.8, ease: "power3.out" }
+            );
+        }
+
+        // --- WebGL Setup (Three.js) ---
+        const bgContainer = document.getElementById('bg-webgl-container');
+        const fgContainer = document.getElementById('fg-webgl-container');
+        const container = bgContainer;
+
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x000000, 0.0008);
+
+        let baseCameraZ = isMobile ? 220 : 150;
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 5000);
+        camera.position.set(0, 0, baseCameraZ);
+
+        const bgRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        bgRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        bgRenderer.setSize(window.innerWidth, window.innerHeight);
+        bgRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+        bgRenderer.toneMappingExposure = 1.3; // Very bright
+        bgContainer.appendChild(bgRenderer.domElement);
+
+        const fgRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        fgRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        fgRenderer.setSize(window.innerWidth, window.innerHeight);
+        fgRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+        fgRenderer.toneMappingExposure = 1.3;
+        fgContainer.appendChild(fgRenderer.domElement);
+
+        const labelsContainer = document.getElementById('labels-container');
+        const labels = [];
+
+        // Core Fragments (Diamond Shape)
+        const fragments = [];
+        const diamondPts = [
+            new THREE.Vector2(0, 18),
+            new THREE.Vector2(16, 18),
+            new THREE.Vector2(32, 5),
+            new THREE.Vector2(0, -30)
+        ];
+        const baseGeo = new THREE.LatheGeometry(diamondPts, 8).toNonIndexed();
+        const posAttr = baseGeo.attributes.position;
+        const totalFaces = posAttr.count / 3;
+
+        let currentFace = 0;
+        for (let i = 0; i < 10; i++) {
+            const fragGeo = new THREE.BufferGeometry();
+            const vertices = [];
+
+            let facesForThisFrag = Math.floor(totalFaces / 10);
+            if (i === 9) facesForThisFrag = totalFaces - currentFace;
+
+            for (let j = 0; j < facesForThisFrag * 3; j++) {
+                const idx = currentFace * 3 + j;
+                vertices.push(
+                    posAttr.getX(idx),
+                    posAttr.getY(idx),
+                    posAttr.getZ(idx)
+                );
+            }
+            currentFace += facesForThisFrag;
+
+            fragGeo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+            fragGeo.computeVertexNormals();
+
+            fragGeo.computeBoundingBox();
+            const center = new THREE.Vector3();
+            fragGeo.boundingBox.getCenter(center);
+            fragGeo.translate(-center.x, -center.y, -center.z);
+
+            // Blue liquid-glass diamond — uses standard material for performance
+            const mat = new THREE.MeshStandardMaterial({
+                color: 0x44aaff,
+                emissive: 0x001133,
+                emissiveIntensity: 0.4,
+                metalness: 0.85,
+                roughness: 0.05,
+                side: THREE.DoubleSide,
+                transparent: true,
+                opacity: 0.92
+            });
+
+            const mesh = new THREE.Mesh(fragGeo, mat);
+
+            // Glowing Edges for Hover State
+            const edgesGeo = new THREE.EdgesGeometry(fragGeo);
+            const edgesMat = new THREE.LineBasicMaterial({
+                color: 0xffffff, // White bright edge glow
+                transparent: true,
+                opacity: 0, // Hidden by default
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            });
+            const edgesMesh = new THREE.LineSegments(edgesGeo, edgesMat);
+            mesh.add(edgesMesh);
+            mesh.userData.edgesMat = edgesMat;
+
+            mesh.userData.targetPos = center.clone();
+
+            const scatterDir = center.clone().normalize();
+            mesh.userData.scatterPos = center.clone().add(scatterDir.multiplyScalar(Math.random() * 60 + 80));
+            mesh.userData.scatterPos.x += (Math.random() - 0.5) * 80;
+            mesh.userData.scatterPos.y += (Math.random() - 0.5) * 80;
+            mesh.userData.scatterPos.z += (Math.random() - 0.5) * 80;
+
+            mesh.userData.rotSpeed = new THREE.Vector3(
+                (Math.random() - 0.5) * 1.5,
+                (Math.random() - 0.5) * 1.5,
+                0
+            );
+
+            let hX = isMobile ? 0 : (i % 2 === 0 ? -45 : 45);
+            let hY = isMobile ? 30 : 0;
+            let hZ = isMobile ? 60 : 60;
+
+            mesh.userData.highlightPos = new THREE.Vector3(hX, hY, hZ);
+            mesh.userData.highlightRot = new THREE.Euler(0.2, i % 2 === 0 ? 0.6 : -0.6, 0);
+
+            mesh.userData.index = i;
+            mesh.userData.state = 'PERFECT';
+            mesh.userData.scaleMulti = 1;
+            mesh.userData.targetScaleMulti = 1;
+            mesh.userData.clickScaleMulti = 1;
+            mesh.userData.isHovered = false;
+
+            scene.add(mesh);
+            fragments.push(mesh);
+
+            const label = document.createElement('div');
+            label.className = 'frag-label';
+            label.innerText = sectionData[i + 2].title;
+            labelsContainer.appendChild(label);
+            labels.push(label);
+        }
+
+        const subFragments = [];
+
+        // Custom shard geometry by slicing a mini diamond
+        const miniDiamondPts = [
+            new THREE.Vector2(0, 10),
+            new THREE.Vector2(8, 10),
+            new THREE.Vector2(16, 2),
+            new THREE.Vector2(0, -15)
+        ];
+        const miniBaseGeo = new THREE.LatheGeometry(miniDiamondPts, 5).toNonIndexed();
+        const miniPosAttr = miniBaseGeo.attributes.position;
+        const miniTotalFaces = miniPosAttr.count / 3;
+        let miniCurrentFace = 0;
+        const subCategories = [
+            {
+                title: "Web Development & Database",
+                subtitle: "Keahlian Web & Basis Data",
+                skills: [
+                    { text: "SQL Database", icon: "fas fa-database" },
+                    { text: "PHP Programming", icon: "fab fa-php" },
+                    { text: "Laravel Framework", icon: "fab fa-laravel" }
+                ],
+                explanation: "Saya memiliki keahlian dalam membangun website menggunakan PHP dan Laravel Framework, didukung pengelolaan database menggunakan SQL secara efisien. Saya fokus pada integrasi sistem dan pengolahan data terstruktur."
+            },
+            {
+                title: "Data & Analytics",
+                subtitle: "Pengolahan & Analisis Data",
+                skills: [
+                    { text: "Spreadsheet Skills", icon: "fas fa-file-excel" },
+                    { text: "Data Reporting", icon: "fas fa-chart-column" },
+                    { text: "Data Analyst & Engineer (basic)", icon: "fas fa-diagram-project" },
+                    { text: "BI / Data Visualization", icon: "fas fa-chart-pie" }
+                ],
+                explanation: "Saya memiliki pengalaman dalam melakukan pengolahan data, pembuatan laporan berkala, penataan data (data engineering dasar), serta visualisasi data menggunakan tool BI untuk mendukung pengambilan keputusan bisnis yang berbasis data."
+            },
+            {
+                title: "Business & Operations",
+                subtitle: "Analisis Bisnis & Sistem",
+                skills: [
+                    { text: "Analytical Thinking", icon: "fas fa-brain" },
+                    { text: "Business Insight", icon: "fas fa-lightbulb" },
+                    { text: "System Analyst / Automation", icon: "fas fa-gears" },
+                    { text: "Cost Accounting & Ops Analyst", icon: "fas fa-coins" }
+                ],
+                explanation: "Mampu menganalisis proses bisnis, merancang sistem automasi operasional (seperti payroll/HR), menganalisis biaya (cost accounting), serta memberikan wawasan strategis untuk peningkatan margin keuntungan perusahaan."
+            },
+            {
+                title: "Finance & Investment",
+                subtitle: "Analisis Keuangan & Pasar Modal",
+                skills: [
+                    { text: "Financial Modeling & Corp Finance", icon: "fas fa-chart-line" },
+                    { text: "Financial Analyst", icon: "fas fa-file-invoice-dollar" },
+                    { text: "Investment Analyst / Equity Research", icon: "fas fa-magnifying-glass-dollar" }
+                ],
+                explanation: "Memiliki keahlian dalam menyusun model keuangan (Financial Modeling) terintegrasi seperti Laporan Laba Rugi, Neraca, Arus Kas, Proyeksi Keuangan, serta analisis kelayakan investasi saham berdasarkan data fundamental pasar modal."
+            }
+        ];
+
+        const educationData = [
+            {
+                title: "TK TUNAS HARAPAN",
+                subtitle: "Pendidikan Anak Usia Dini",
+                details: [
+                    { text: "Pengenalan lingkungan sosial", icon: "fas fa-users" },
+                    { text: "Pengembangan motorik dasar", icon: "fas fa-child" },
+                    { text: "Bermain & belajar bersama", icon: "fas fa-puzzle-piece" }
+                ],
+                explanation: "Masa pendidikan awal untuk membangun dasar-dasar sosialisasi, kreativitas, dan pengembangan karakter anak sejak usia dini."
+            },
+            {
+                title: "SDN CENDORO",
+                subtitle: "Sekolah Dasar (2014 - 2020)",
+                details: [
+                    { text: "Pembelajaran akademik dasar", icon: "fas fa-book" },
+                    { text: "Pengembangan minat & bakat", icon: "fas fa-palette" },
+                    { text: "Karakter kedisiplinan awal", icon: "fas fa-shield-halved" }
+                ],
+                explanation: "Pendidikan tingkat dasar di SDN Cendoro, berfokus pada pemahaman mata pelajaran utama dan pembiasaan nilai-nilai disiplin."
+            },
+            {
+                title: "SMPN 2 PALANG",
+                subtitle: "Sekolah Menengah Pertama (2020 - 2023)",
+                details: [
+                    { text: "Peningkatan logika & sains", icon: "fas fa-flask" },
+                    { text: "Organisasi siswa & sosial", icon: "fas fa-users-line" },
+                    { text: "Persiapan akademis lanjutan", icon: "fas fa-circle-arrow-right" }
+                ],
+                explanation: "Menempuh pendidikan menengah pertama di SMPN 2 Palang, aktif mengeksplorasi ilmu sains, matematika, serta beradaptasi dengan lingkungan organisasi sekolah."
+            },
+            {
+                title: "SMKS TARUNA JAYA PRAWIRA TUBAN",
+                subtitle: "SMK (2023 - 2026)",
+                details: [
+                    { text: "Rekayasa Perangkat Lunak (RPL)", icon: "fas fa-code" },
+                    { text: "Pemrograman & Database", icon: "fas fa-database" },
+                    { text: "Pengembangan Web & Sistem", icon: "fas fa-server" }
+                ],
+                explanation: "Fokus mendalami keahlian Rekayasa Perangkat Lunak (RPL). Memelajari bahasa pemrograman PHP, framework Laravel, pengelolaan database SQL, dan dasar-dasar analisis data komputasi."
+            }
+        ];
+
+        const internshipData = [
+            {
+                title: "IPDP Tuban",
+                subtitle: "Finance & Data Analyst Intern (Nov 2024 - Jan 2025)",
+                details: [
+                    { text: "Finance & Data Analysis", icon: "fas fa-chart-pie" },
+                    { text: "Pengelolaan data neraca", icon: "fas fa-balance-scale" },
+                    { text: "Pelaporan kinerja mingguan", icon: "fas fa-file-invoice" }
+                ],
+                explanation: "Magang sebagai Finance & Data Analyst di IPDP Tuban, bertanggung jawab dalam menganalisis data keuangan, membantu pelaporan neraca bulanan, serta menyajikan visualisasi data operasional."
+            },
+            {
+                title: "DPMPTSP Tuban",
+                subtitle: "Public Service & Admin Intern (Mei - Juli 2025)",
+                details: [
+                    { text: "Administrasi Pemerintahan", icon: "fas fa-landmark" },
+                    { text: "Penataan arsip digital perizinan", icon: "fas fa-folder-closed" },
+                    { text: "Pengolahan data pelayanan publik", icon: "fas fa-users-gear" }
+                ],
+                explanation: "Magang di Dinas Penanaman Modal dan Pelayanan Terpadu Satu Pintu (DPMPTSP) Tuban, berfokus pada digitalisasi arsip perizinan, pengolahan database pemohon, dan membantu peningkatan kualitas pelayanan publik."
+            }
+        ];
+
+        const portfolioData = [
+            {
+                title: "Google Drive (Template)",
+                subtitle: "Financial & Data Analytics Templates",
+                details: [
+                    { text: "Dashboard modeling keuangan", icon: "fas fa-chart-pie" },
+                    { text: "Proyeksi neraca & laba rugi", icon: "fas fa-file-invoice-dollar" },
+                    { text: "Template spreadsheet", icon: "fab fa-google-drive" }
+                ],
+                explanation: "Kumpulan template spreadsheet profesional yang saya rancang untuk membantu pemodelan keuangan (financial modeling), proyeksi bisnis, analisis biaya, dan visualisasi data performa usaha secara praktis.",
+                url: "https://drive.google.com/drive/folders/19x_LCEbl2zaA9rEiNYwz2XCgiCVG02Bg?usp=sharing"
+            },
+            {
+                title: "GitHub Repository",
+                subtitle: "Software & Data Projects",
+                details: [
+                    { text: "Kode sumber web & sistem", icon: "fas fa-code" },
+                    { text: "Implementasi SQL & Laravel", icon: "fab fa-laravel" },
+                    { text: "Script automasi data", icon: "fas fa-terminal" }
+                ],
+                explanation: "Repositori kode publik tempat saya menyimpan berbagai proyek pemrograman, integrasi database, automasi script, dan prototipe aplikasi web yang saya bangun sepanjang masa sekolah.",
+                url: "https://github.com/MFirmanHfez"
+            }
+        ];
+
+        const businessData = [
+            {
+                title: "Luxora E-Commerce",
+                subtitle: "luxora.vercel.app",
+                details: [
+                    { text: "Desain antarmuka modern", icon: "fas fa-laptop" },
+                    { text: "Fitur e-commerce terintegrasi", icon: "fas fa-cart-shopping" },
+                    { text: "Optimasi performa web", icon: "fas fa-bolt" }
+                ],
+                explanation: "Sebuah proyek e-commerce premium yang saya bangun sebagai implementasi keahlian web development. Fokus pada desain yang elegan, performa responsif, dan alur transaksi yang intuitif.",
+                url: "https://luxora.vercel.app"
+            },
+            {
+                title: "Proyek Mendatang",
+                subtitle: "Ide Bisnis & Riset",
+                details: [
+                    { text: "Riset pasar & kelayakan", icon: "fas fa-magnifying-glass" },
+                    { text: "Pemodelan arus kas bisnis", icon: "fas fa-money-bill-wave" },
+                    { text: "Sistem operasional otomatis", icon: "fas fa-gears" }
+                ],
+                explanation: "Rencana pengembangan bisnis mandiri berikutnya yang berfokus pada automasi operasional dan model bisnis berkelanjutan berbasis data.",
+                url: ""
+            }
+        ];
+
+        const experienceData = [
+            {
+                title: "Peserta LMFP IGRA Kab. Tuban",
+                category: "Kreativitas & Unjuk Bakat",
+                date: "22 Des 2010",
+                details: [
+                    { text: "Tingkat Kabupaten", icon: "fas fa-map-pin" },
+                    { text: "Pengembangan keberanian", icon: "fas fa-heart" }
+                ],
+                explanation: "Partisipasi aktif dalam kegiatan kreativitas dan unjuk bakat tingkat anak usia dini se-Kabupaten Tuban.",
+                icon: "fas fa-award",
+                color: "#4CAF50"
+            },
+            {
+                title: "Peserta KFM Kec. Tuban",
+                category: "Festival Minat Bakat",
+                date: "26 Jul 2011",
+                details: [
+                    { text: "Tingkat Kecamatan", icon: "fas fa-map-pin" },
+                    { text: "Kemampuan sosial dasar", icon: "fas fa-users" }
+                ],
+                explanation: "Mengikuti festival minat bakat tingkat kecamatan untuk melatih keberanian dan kemampuan sosial dasar.",
+                icon: "fas fa-award",
+                color: "#2196F3"
+            },
+            {
+                title: "Peserta LCC Kecamatan",
+                category: "Lomba Cerdas Cermat",
+                date: "2018",
+                details: [
+                    { text: "Menguji wawasan umum", icon: "fas fa-brain" },
+                    { text: "Kerjasama tim pelajar", icon: "fas fa-people-group" }
+                ],
+                explanation: "Perwakilan sekolah dalam Lomba Cerdas Cermat tingkat kecamatan untuk menguji pemahaman wawasan umum.",
+                icon: "fas fa-school",
+                color: "#9C27B0"
+            },
+            {
+                title: "Peserta Bupati Cup 100M",
+                category: "Kompetisi Atletik",
+                date: "2022",
+                details: [
+                    { text: "Lari Cepat 100 Meter", icon: "fas fa-person-running" },
+                    { text: "Kabupaten Tuban", icon: "fas fa-map-pin" }
+                ],
+                explanation: "Kompetisi olahraga lari cepat (sprint) 100 meter tingkat kabupaten untuk menguji fisik dan sportivitas.",
+                icon: "fas fa-medal",
+                color: "#FF9800"
+            },
+            {
+                title: "Peserta SPIP DPR RI Tuban",
+                category: "Diskusi Publik Legislatif",
+                date: "25 Okt 2023",
+                details: [
+                    { text: "Sosialisasi Komisi II DPR RI", icon: "fas fa-landmark" },
+                    { text: "Pemahaman tata kelola daerah", icon: "fas fa-gavel" }
+                ],
+                explanation: "Menghadiri forum diskusi publik sosialisasi program kerja Komisi II DPR RI untuk memahami peran legislatif dan tata kelola daerah.",
+                icon: "fas fa-building-columns",
+                color: "#00BCD4"
+            },
+            {
+                title: "Peserta KSI by Saintech.id",
+                category: "Kompetisi Sains Indonesia",
+                date: "Januari 2024",
+                details: [
+                    { text: "Sains Terapan", icon: "fas fa-flask" },
+                    { text: "Nasional (Online)", icon: "fas fa-globe" }
+                ],
+                explanation: "Mengikuti Kompetisi Sains Indonesia tingkat nasional secara daring guna meningkatkan pemahaman sains terapan.",
+                icon: "fas fa-graduation-cap",
+                color: "#E91E63"
+            },
+            {
+                title: "Peserta JSC 3 by Jenius",
+                category: "Olimpiade Matematika",
+                date: "Januari 2024",
+                details: [
+                    { text: "Jenius Science Competition", icon: "fas fa-trophy" },
+                    { text: "Babak Ke-3 Nasional", icon: "fas fa-medal" }
+                ],
+                explanation: "Kompetisi sains nasional bergengsi Jenius Science Competition babak ketiga, mengasah penalaran matematis.",
+                icon: "fas fa-star",
+                color: "#FFC107"
+            },
+            {
+                title: "Peserta OSSZ 2 by Odltn",
+                category: "Olimpiade Sains Nasional",
+                date: "2024",
+                details: [
+                    { text: "Problem Solving Kompleks", icon: "fas fa-puzzle-piece" },
+                    { text: "Pengukuran kompetensi", icon: "fas fa-square-poll-vertical" }
+                ],
+                explanation: "Mengikuti Olimpiade Sains Nasional untuk mengukur kompetensi pemecahan masalah kompleks tingkat pelajar.",
+                icon: "fas fa-certificate",
+                color: "#3F51B5"
+            },
+            {
+                title: "Peserta NYSO 2 Matematika",
+                category: "Olimpiade Sains Nasional",
+                date: "21 Jan 2024",
+                details: [
+                    { text: "Bidang Matematika", icon: "fas fa-calculator" },
+                    { text: "Aljabar & Geometri", icon: "fas fa-square-root-alt" }
+                ],
+                explanation: "Mengikuti National Youth Science Olympiad bidang Matematika untuk melatih pemahaman aljabar dan geometri.",
+                icon: "fas fa-calculator",
+                color: "#4CAF50"
+            },
+            {
+                title: "Peserta NYSO 2 Fisika",
+                category: "Olimpiade Sains Nasional",
+                date: "24 Jan 2024",
+                details: [
+                    { text: "Bidang Fisika", icon: "fas fa-atom" },
+                    { text: "Logika Mekanika", icon: "fas fa-compass" }
+                ],
+                explanation: "Mengikuti National Youth Science Olympiad bidang Fisika untuk menguji logika mekanika dan termodinamika dasar.",
+                icon: "fas fa-atom",
+                color: "#00E676"
+            },
+            {
+                title: "KSI by Osains Matematika",
+                category: "Kompetisi Matematika",
+                date: "9 Feb 2024",
+                details: [
+                    { text: "Osains.id Matematika", icon: "fas fa-calculator" },
+                    { text: "Pemecahan logika cepat", icon: "fas fa-brain" }
+                ],
+                explanation: "Berpartisipasi dalam Kompetisi Sains Indonesia bidang Matematika oleh Osains, melatih pemecahan logika cepat.",
+                icon: "fas fa-square-root-alt",
+                color: "#FF5722"
+            },
+            {
+                title: "PTL IPP Jawa Timur",
+                category: "Pelatihan Kepemimpinan",
+                date: "20 Mei 2024",
+                details: [
+                    { text: "Manajemen Organisasi", icon: "fas fa-sitemap" },
+                    { text: "Pelajar Putri Jatim", icon: "fas fa-users" }
+                ],
+                explanation: "Berpartisipasi dalam Pelatihan Kepemimpinan (PTL) Ikatan Pelajar Putri Jawa Timur untuk melatih manajemen organisasi.",
+                icon: "fas fa-users",
+                color: "#9C27B0"
+            },
+            {
+                title: "Duta PPP Jawa Timur",
+                category: "Pembinaan Kepemudaan",
+                date: "2024",
+                details: [
+                    { text: "Delegasi Surabaya", icon: "fas fa-map-pin" },
+                    { text: "Kampanye Sosial Pelajar", icon: "fas fa-bullhorn" }
+                ],
+                explanation: "Terpilih sebagai delegasi duta dalam acara pembinaan kepemudaan Jawa Timur di Surabaya untuk kampanye sosial pelajar.",
+                icon: "fas fa-user-tie",
+                color: "#FFD700"
+            },
+            {
+                title: "Peserta OSI Mat Nasional",
+                category: "Olimpiade Sains Indonesia",
+                date: "2024",
+                details: [
+                    { text: "Matematika Nasional", icon: "fas fa-globe" },
+                    { text: "Ketajaman logika analitik", icon: "fas fa-brain" }
+                ],
+                explanation: "Mengikuti Olimpiade Sains Indonesia tingkat nasional di bidang Matematika, menguji ketajaman logika analitik.",
+                icon: "fas fa-globe",
+                color: "#00BCD4"
+            },
+            {
+                title: "Peserta KDRB",
+                category: "Pembinaan Karakter",
+                date: "September 2024",
+                details: [
+                    { text: "Kedisiplinan Daerah", icon: "fas fa-shield-halved" },
+                    { text: "Solidaritas Pelajar", icon: "fas fa-hands-holding" }
+                ],
+                explanation: "Mengikuti kegiatan pembinaan karakter dan disiplin daerah untuk menumbuhkan solidaritas antarpelajar.",
+                icon: "fas fa-medal",
+                color: "#8BC34A"
+            },
+            {
+                title: "Peserta POPDA 100M",
+                category: "Cabang Atletik",
+                date: "2024",
+                details: [
+                    { text: "Lari Cepat 100M", icon: "fas fa-person-running" },
+                    { text: "Pekan Olahraga Pelajar", icon: "fas fa-medal" }
+                ],
+                explanation: "Perwakilan cabang olahraga atletik lari 100M pada Pekan Olahraga Pelajar Daerah (POPDA) tingkat provinsi/kabupaten.",
+                icon: "fas fa-person-running",
+                color: "#FF9800"
+            },
+            {
+                title: "Peserta KDRS",
+                category: "Seminar Kepemimpinan",
+                date: "Desember 2024",
+                details: [
+                    { text: "Inisiatif Sosial", icon: "fas fa-hands-holding" },
+                    { text: "Kesadaran Hukum", icon: "fas fa-gavel" }
+                ],
+                explanation: "Mengikuti program seminar kepemimpinan daerah untuk meningkatkan inisiatif sosial dan kesadaran hukum pelajar.",
+                icon: "fas fa-users-line",
+                color: "#3F51B5"
+            },
+            {
+                title: "Financial & Perf Analysis",
+                category: "Analisis Bisnis",
+                date: "2025",
+                details: [
+                    { text: "Evaluasi Profitabilitas", icon: "fas fa-money-bill-trend-up" },
+                    { text: "Efisiensi Biaya Usaha", icon: "fas fa-calculator" }
+                ],
+                explanation: "Melakukan analisis performa laporan keuangan berkala untuk mengevaluasi profitabilitas dan efisiensi biaya bisnis mandiri.",
+                icon: "fas fa-chart-line",
+                color: "#4CAF50"
+            },
+            {
+                title: "Finance & Data Intern",
+                category: "Magang Profesional",
+                date: "2025",
+                details: [
+                    { text: "Proyeksi Kas & Neraca", icon: "fas fa-balance-scale" },
+                    { text: "Strukturisasi Data Finansial", icon: "fas fa-database" }
+                ],
+                explanation: "Pengalaman praktik magang profesional di bidang analisis data keuangan, merancang proyeksi kas, dan merapikan data neraca.",
+                icon: "fas fa-briefcase",
+                color: "#2196F3"
+            }
+        ];
+
+        for (let i = 0; i < 4; i++) {
+            const fragGeo = new THREE.BufferGeometry();
+            const vertices = [];
+
+            let facesForThisFrag = Math.floor(miniTotalFaces / 4);
+            if (i === 3) facesForThisFrag = miniTotalFaces - miniCurrentFace;
+
+            for (let j = 0; j < facesForThisFrag * 3; j++) {
+                const idx = miniCurrentFace * 3 + j;
+                vertices.push(
+                    miniPosAttr.getX(idx),
+                    miniPosAttr.getY(idx),
+                    miniPosAttr.getZ(idx)
+                );
+            }
+            miniCurrentFace += facesForThisFrag;
+
+            fragGeo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+            fragGeo.computeVertexNormals();
+
+            fragGeo.computeBoundingBox();
+            const center = new THREE.Vector3();
+            fragGeo.boundingBox.getCenter(center);
+            fragGeo.translate(-center.x, -center.y, -center.z);
+
+            const mat = new THREE.MeshStandardMaterial({
+                color: 0x44ccff,
+                emissive: 0x001133,
+                emissiveIntensity: 0.5,
+                metalness: 0.85,
+                roughness: 0.05,
+                side: THREE.DoubleSide,
+                transparent: true,
+                opacity: 0.95
+            });
+            const mesh = new THREE.Mesh(fragGeo, mat);
+            const edgesGeo = new THREE.EdgesGeometry(fragGeo);
+            const edgesMat = new THREE.LineBasicMaterial({
+                color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false
+            });
+            const edgesMesh = new THREE.LineSegments(edgesGeo, edgesMat);
+            mesh.add(edgesMesh);
+            mesh.userData.edgesMat = edgesMat;
+
+            mesh.userData.isSubFragment = true;
+            mesh.userData.subIndex = i;
+            mesh.userData.categoryData = subCategories[i];
+            mesh.userData.isHovered = false;
+
+            mesh.scale.set(0, 0, 0);
+            mesh.visible = false;
+            scene.add(mesh);
+            subFragments.push(mesh);
+        }
+
+        function showSubPopup(data) {
+            const popupContainer = document.getElementById('popup-card-container');
+            popupContainer.style.maxWidth = '360px';
+            popupContainer.style.textAlign = 'center';
+            popupContainer.style.padding = '0';
+            popupContainer.classList.add('blank-box');
+            
+            let listHtml = data.skills.map(s => `<li><i class="${s.icon}"></i> ${s.text}</li>`).join('');
+            let escapedExp = data.explanation.replace(/'/g, "\\'");
+            
+            let html = `
+                <div class="premium-card">
+                    <div class="premium-card-title">${data.title}</div>
+                    <div class="premium-card-subtitle">${data.subtitle}</div>
+                    <div class="premium-card-divider"></div>
+                    <ul class="premium-card-list">
+                        ${listHtml}
+                    </ul>
+                    <button class="premium-card-btn interactive" onclick="openDetailPopup('${data.title}', '${escapedExp}')">Penjelasan</button>
+                    <button class="ios-btn interactive" style="margin-top: 10px; background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.15); width: 100%; border-radius: 30px; padding: 0.8rem;" onclick="closePopup()">Tutup</button>
+                </div>
+            `;
+            popupContainer.innerHTML = html;
+            
+            const popup = document.getElementById('frag-popup');
+            
+            gsap.set(popup, { opacity: 0, display: "flex", visibility: "visible", pointerEvents: "auto" });
+            gsap.set(popupContainer, { scale: 0.8, y: 30, opacity: 0 });
+            popup.classList.add('active');
+            
+            gsap.to(popup, { opacity: 1, duration: 0.5, ease: "power2.out" });
+            gsap.to(popupContainer, { scale: 1, y: 0, opacity: 1, duration: 0.5, ease: "back.out(1.2)" });
+
+            // Apply custom cursor hover listeners
+            if (typeof cursorOutline !== 'undefined' && cursorOutline) {
+                popupContainer.querySelectorAll('.interactive').forEach(el => {
+                    el.addEventListener('mouseenter', () => {
+                        cursorOutline.style.width = '60px';
+                        cursorOutline.style.height = '60px';
+                        cursorOutline.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+                        cursorOutline.style.borderColor = 'rgba(255, 255, 255, 0.4)';
+                    });
+                    el.addEventListener('mouseleave', () => {
+                        cursorOutline.style.width = '40px';
+                        cursorOutline.style.height = '40px';
+                        cursorOutline.style.backgroundColor = 'rgba(255,255,255,0.05)';
+                        cursorOutline.style.borderColor = 'rgba(255,255,255,0.3)';
+                    });
+                });
+            }
+        }
+
+        let gemRotationX = 0;
+        let gemRotationY = 0;
+        let galaxyRotX = 0;
+        let galaxyRotY = 0;
+        let galaxyCurrentOpacity = 0.0;
+        let galaxyTargetOpacity = 0.0;
+
+        function setGalaxyVisible(v) { galaxyTargetOpacity = v ? 1.0 : 0.0; }
+
+        let interactionTimeout = null;
+
+        function handleInteractionStart() {
+            if (interactionTimeout) clearTimeout(interactionTimeout);
+
+            // Remove blur temporarily if we are in the blurred sections
+            if (currentSection >= 2 && currentSection <= 11) {
+                bgContainer.style.filter = 'blur(0px)';
+                bgContainer.style.opacity = '1.0';
+            }
+        }
+
+        function handleInteractionEnd() {
+            if (interactionTimeout) clearTimeout(interactionTimeout);
+            interactionTimeout = setTimeout(() => {
+                if (!isAnimating) updateBlurState();
+            }, 1500);
+        }
+
+        // Dual-zone Drag Rotation
+        let isDragging = false;
+        let dragMode = 'gem'; // 'gem' | 'galaxy'
+        let prevMouse = { x: 0, y: 0 };
+        const dragRaycaster = new THREE.Raycaster();
+        dragRaycaster.layers.enable(1);
+
+        container.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            handleInteractionStart();
+            prevMouse = { x: e.clientX, y: e.clientY };
+            const mx = (e.clientX / window.innerWidth) * 2 - 1;
+            const my = -(e.clientY / window.innerHeight) * 2 + 1;
+            dragRaycaster.setFromCamera(new THREE.Vector2(mx, my), camera);
+            const allInteractables = [...fragments, ...subFragments.filter(f => f.visible)];
+            const hits = dragRaycaster.intersectObjects(allInteractables);
+            dragMode = (hits.length === 0 && (currentSection === 0 || currentSection === 12)) ? 'galaxy' : 'gem';
+            if (!isMobile) cursorOutline.style.transform = 'translate(-50%, -50%) scale(0.8)';
+        });
+        window.addEventListener('mouseup', () => {
+            if (isDragging) {
+                isDragging = false;
+                handleInteractionEnd();
+            }
+            if (!isMobile) cursorOutline.style.transform = 'translate(-50%, -50%) scale(1)';
+        });
+        window.addEventListener('mousemove', (e) => {
+            if (isDragging) {
+                const dx = e.clientX - prevMouse.x;
+                const dy = e.clientY - prevMouse.y;
+                if (dragMode === 'galaxy') {
+                    galaxyRotY += dx * 0.003;
+                    galaxyRotX += dy * 0.003;
+                } else {
+                    gemRotationY += dx * 0.005;
+                    gemRotationX += dy * 0.005;
+                }
+                prevMouse = { x: e.clientX, y: e.clientY };
+            }
+        });
+
+        // Touch Drag
+        container.addEventListener('touchstart', (e) => {
+            isDragging = true;
+            handleInteractionStart();
+            prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            const mx = (e.touches[0].clientX / window.innerWidth) * 2 - 1;
+            const my = -(e.touches[0].clientY / window.innerHeight) * 2 + 1;
+            dragRaycaster.setFromCamera(new THREE.Vector2(mx, my), camera);
+            const allInteractables = [...fragments, ...subFragments.filter(f => f.visible)];
+            const hits = dragRaycaster.intersectObjects(allInteractables);
+            dragMode = (hits.length === 0 && (currentSection === 0 || currentSection === 12)) ? 'galaxy' : 'gem';
+        }, { passive: true });
+        container.addEventListener('touchmove', (e) => {
+            const dx = e.touches[0].clientX - prevMouse.x;
+            const dy = e.touches[0].clientY - prevMouse.y;
+            if (dragMode === 'galaxy') {
+                galaxyRotY += dx * 0.005;
+                galaxyRotX += dy * 0.005;
+            } else {
+                if (Math.abs(dx) > Math.abs(dy)) gemRotationY += dx * 0.01;
+                else gemRotationX += dy * 0.01;
+            }
+            prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }, { passive: true });
+
+        // Background Particles
+        const particlesGeo = new THREE.BufferGeometry();
+        const particlesCount = 200;
+        const posArray = new Float32Array(particlesCount * 3);
+        for (let i = 0; i < particlesCount * 3; i += 3) {
+            posArray[i] = (Math.random() - 0.5) * 800;
+            posArray[i + 1] = (Math.random() - 0.5) * 800;
+            posArray[i + 2] = (Math.random() - 0.5) * 800 - 200;
+        }
+        particlesGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        const particlesMat = new THREE.PointsMaterial({
+            size: 2.5, color: 0x00ffaa, transparent: true, opacity: 0.15, blending: THREE.AdditiveBlending
+        });
+        const particlesMesh = new THREE.Points(particlesGeo, particlesMat);
+        scene.add(particlesMesh);
+
+        // --- Ring of Glass Particles ---
+        const ringCount = 2500;
+        const ringGeo = new THREE.TetrahedronGeometry(0.8, 0);
+        const ringMat = new THREE.MeshPhysicalMaterial({
+            color: 0x0088ff,
+            emissive: 0x001133,
+            metalness: 0.5,
+            roughness: 0.1,
+            transmission: 0.6,
+            transparent: true,
+            opacity: 0.8
+        });
+        const ringInstanced = new THREE.InstancedMesh(ringGeo, ringMat, ringCount);
+        scene.add(ringInstanced);
+
+        const ringData = [];
+        let magnetCount = 0;
+        for (let i = 0; i < ringCount; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const radius = 38 + Math.random() * 30; // Ring width
+            const py = (Math.random() - 0.5) * 8;
+
+            const perfectPos = new THREE.Vector3(
+                Math.cos(angle) * radius,
+                py,
+                Math.sin(angle) * radius
+            );
+
+            const scatterDir = perfectPos.clone().normalize();
+            const scatterPos = perfectPos.clone().add(scatterDir.multiplyScalar(Math.random() * 150 + 100));
+            scatterPos.y += (Math.random() - 0.5) * 200;
+            scatterPos.x += (Math.random() - 0.5) * 100;
+            scatterPos.z += (Math.random() - 0.5) * 100;
+
+            let isMagnetRock = i > ringCount - 200;
+            let mIndex = 0;
+            if (isMagnetRock) {
+                mIndex = magnetCount++;
+            }
+
+            ringData.push({
+                perfectPos,
+                scatterPos,
+                perfectRot: new THREE.Euler(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI),
+                rotSpeed: new THREE.Vector3((Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3),
+                groupIndex: Math.floor(Math.random() * 10), // Matches the 10 diamond fragments
+                stateLerp: 1.0,
+                isMagnetRock: isMagnetRock, // Last 200 pieces act as magnetic flying rocks
+                magnetIndex: mIndex,
+                timeOffset: Math.random() * Math.PI * 2, // for swirling
+                orbitTurns: 1.0 + Math.random() * 2.0, // 1 to 3 turns
+                formationSpeed: 0.005 + Math.random() * 0.02, // individual formation speed (0.005 to 0.025)
+                baseScale: 0.5 + Math.random() * 0.8
+            });
+        }
+        const ringDummy = new THREE.Object3D();
+
+        // --- Blue Aura / Smoke ---
+        const auraCanvas = document.createElement('canvas');
+        auraCanvas.width = 128;
+        auraCanvas.height = 128;
+        const ctx = auraCanvas.getContext('2d');
+        const gradient = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+        gradient.addColorStop(0, 'rgba(0, 150, 255, 1)');
+        gradient.addColorStop(0.3, 'rgba(0, 80, 255, 0.4)');
+        gradient.addColorStop(1, 'rgba(0, 20, 255, 0)');
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, 128, 128);
+        const auraTex = new THREE.CanvasTexture(auraCanvas);
+
+        const auraCount = 100;
+        const auraGeo = new THREE.BufferGeometry();
+        const auraPos = new Float32Array(auraCount * 3);
+        const auraData = [];
+        for (let i = 0; i < auraCount; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const radius = 35 + Math.random() * 25;
+            const py = (Math.random() - 0.5) * 15;
+            const perfectPos = new THREE.Vector3(Math.cos(angle) * radius, py, Math.sin(angle) * radius);
+            const scatterDir = perfectPos.clone().normalize();
+            const scatterPos = perfectPos.clone().add(scatterDir.multiplyScalar(Math.random() * 80 + 50));
+            scatterPos.y += (Math.random() - 0.5) * 100;
+
+            auraData.push({ perfectPos, scatterPos, groupIndex: Math.floor(Math.random() * 10), stateLerp: 1.0 });
+            auraPos[i * 3] = perfectPos.x; auraPos[i * 3 + 1] = perfectPos.y; auraPos[i * 3 + 2] = perfectPos.z;
+        }
+        auraGeo.setAttribute('position', new THREE.BufferAttribute(auraPos, 3));
+        const auraMat = new THREE.PointsMaterial({
+            size: 35, map: auraTex, transparent: true, opacity: 0.15, blending: THREE.AdditiveBlending, depthWrite: false, color: 0x88bbff
+        });
+        const auraMesh = new THREE.Points(auraGeo, auraMat);
+        scene.add(auraMesh);
+
+        // =============================================
+        // === GALAXY SYSTEM — STARFIELD + ZODIAC + COMET
+        // =============================================
+        const galaxyGroup = new THREE.Group();
+        scene.add(galaxyGroup);
+        const galaxyMats = [];
+
+        function gRand(a, b) { return Math.random() * (b - a) + a; }
+
+        // --- 1. DENSE STARFIELD (5000 stars on full sphere) ---
+        const STAR_N = 5000;
+        const starPos = new Float32Array(STAR_N * 3);
+        const starCol = new Float32Array(STAR_N * 3);
+        const starTwinkle = []; // per-star twinkle data
+        for (let i = 0; i < STAR_N; i++) {
+            const th = gRand(0, Math.PI * 2);
+            const ph = Math.acos(gRand(-1, 1));
+            const r = gRand(800, 1100);
+            starPos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+            starPos[i * 3 + 1] = r * Math.cos(ph);
+            starPos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+            const t = Math.random();
+            if (t < 0.1) { starCol[i * 3] = 0.7; starCol[i * 3 + 1] = 0.85; starCol[i * 3 + 2] = 1.0; }       // blue
+            else if (t < 0.18) { starCol[i * 3] = 1.0; starCol[i * 3 + 1] = 0.9; starCol[i * 3 + 2] = 0.55; } // warm gold
+            else if (t < 0.24) { starCol[i * 3] = 1.0; starCol[i * 3 + 1] = 0.5; starCol[i * 3 + 2] = 0.4; }  // red dwarf
+            else { starCol[i * 3] = 1; starCol[i * 3 + 1] = 1; starCol[i * 3 + 2] = 1; }
+            starTwinkle.push({ speed: gRand(0.6, 2.5), offset: gRand(0, Math.PI * 2), base: gRand(0.4, 1.0) });
+        }
+        const starGeo = new THREE.BufferGeometry();
+        starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+        starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
+        const starMat = new THREE.PointsMaterial({
+            size: 2.2, vertexColors: true, transparent: true, opacity: 1.0,
+            blending: THREE.AdditiveBlending, depthWrite: false, fog: false
+        });
+        galaxyMats.push({ m: starMat, base: 1.0 });
+        const starMesh = new THREE.Points(starGeo, starMat);
+        galaxyGroup.add(starMesh);
+
+        // --- 2. ZODIAC CONSTELLATIONS (6 rasi bintang) ---
+        // Helper: place a constellation (defined in local flat space) onto the celestial sphere.
+        // localStars = array of [lx, ly, lz_depth] where lx=right, ly=up, lz=extra depth from sphere.
+        // azDeg = azimuth (0=front, 90=right, 180=back, 270=left)
+        // elDeg = elevation (-90=south pole, 0=equator, +90=north pole)
+        // r     = sphere radius
+        function placeConstel(localStars, azDeg, elDeg, r) {
+            const az = azDeg * Math.PI / 180;
+            const el = elDeg * Math.PI / 180;
+            // Sphere-surface basis vectors at (az, el)
+            const cx = Math.sin(az) * Math.cos(el); // center direction
+            const cy = Math.sin(el);
+            const cz = -Math.cos(az) * Math.cos(el);
+            const rx = Math.cos(az);                // tangent right
+            const rz = Math.sin(az);
+            const ux = -Math.sin(az) * Math.sin(el); // tangent up
+            const uy = Math.cos(el);
+            const uz = Math.cos(az) * Math.sin(el);
+            return localStars.map(([lx, ly, lz]) => {
+                const d = r + (lz || 0);
+                return [
+                    cx * d + rx * lx + ux * ly,
+                    cy * d + uy * ly,
+                    cz * d + rz * lx + uz * ly
+                ];
+            });
+        }
+
+        // 12 Zodiac constellations — evenly spaced 30° apart around the full 360° sphere
+        // Each constellation defined in local tangent space: [right, up, depthOffset]
+        const zodiacRaw = [
+            {
+                name: 'ORION', az: 0, el: -8, lines: [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [3, 5], [4, 6], [5, 7]],
+                local: [[0, 0, 0], [-15, 50, 0], [15, 50, 0], [0, 100, 0], [-40, 148, 0], [40, 148, 0], [-60, 185, 0], [60, 185, 0]]
+            },
+            {
+                name: 'TAURUS', az: 30, el: 12, lines: [[0, 1], [1, 2], [2, 3], [3, 4], [1, 5], [5, 6]],
+                local: [[0, 0, 0], [40, 35, 0], [85, 55, 0], [125, 30, 0], [160, 10, 0], [50, 80, 0], [35, 120, 0]]
+            },
+            {
+                name: 'GEMINI', az: 60, el: 5, lines: [[0, 1], [1, 2], [1, 4], [4, 5], [5, 6], [2, 3]],
+                local: [[0, -70, 0], [30, -20, 0], [10, 38, 0], [50, 38, 0], [-10, 0, 0], [-40, -12, 0], [-55, -70, 0]]
+            },
+            {
+                name: 'CANCER', az: 90, el: -10, lines: [[0, 1], [1, 2], [2, 3], [3, 4]],
+                local: [[-55, -20, 0], [-20, 20, 0], [0, 0, 0], [25, 25, 0], [55, -15, 0]]
+            },
+            {
+                name: 'LEO', az: 120, el: 15, lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 1]],
+                local: [[-90, -35, 0], [-55, 5, 0], [-25, -2, 0], [-42, -50, 0], [15, -75, 0], [28, -25, 0]]
+            },
+            {
+                name: 'VIRGO', az: 150, el: -5, lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6]],
+                local: [[0, 0, 0], [35, 45, 0], [65, 35, 0], [55, -15, 0], [25, -55, 0], [-20, -45, 0], [-50, -5, 0]]
+            },
+            {
+                name: 'SCORPIUS', az: 180, el: -18, lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8]],
+                local: [[0, 0, 0], [-20, 50, 0], [-38, 75, 0], [-22, 55, 0], [-3, 25, 0], [17, -10, 0], [28, -55, 0], [8, -90, 0], [-22, -78, 0]]
+            },
+            {
+                name: 'SAGITTARIUS', az: 210, el: -12, lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0], [2, 6], [6, 7]],
+                local: [[0, 0, 0], [50, 30, 0], [40, 80, 0], [-20, 90, 0], [-55, 50, 0], [-40, 5, 0], [0, 120, 0], [-35, 145, 0]]
+            },
+            {
+                name: 'CAPRICORNUS', az: 240, el: -8, lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0]],
+                local: [[-55, 15, 0], [0, 45, 0], [55, 20, 0], [45, -35, 0], [-55, -30, 0]]
+            },
+            {
+                name: 'AQUARIUS', az: 270, el: 5, lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5]],
+                local: [[-65, 45, 0], [-20, 60, 0], [25, 40, 0], [60, 10, 0], [50, -45, 0], [10, -70, 0]]
+            },
+            {
+                name: 'PISCES', az: 300, el: 10, lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0]],
+                local: [[-60, -20, 0], [-25, 25, 0], [30, 30, 0], [65, -5, 0], [35, -50, 0], [-15, -55, 0]]
+            },
+            {
+                name: 'CASSIOPEIA', az: 330, el: 30, lines: [[0, 1], [1, 2], [2, 3], [3, 4]],
+                local: [[-90, 0, 0], [-45, 52, 0], [0, 3, 0], [45, 52, 0], [90, 5, 0]]
+            },
+        ];
+
+        // Build final zodiacDefs by transforming local coords to sphere positions
+        const R_SPHERE = 920;
+        const zodiacDefs = zodiacRaw.map(c => ({
+            name: c.name,
+            lines: c.lines,
+            stars: placeConstel(c.local, c.az, c.el, R_SPHERE)
+        }));
+
+        const zodiacStarMats = [];
+        zodiacDefs.forEach(cons => {
+            // Constellation lines
+            const pts = [];
+            cons.lines.forEach(([a, b]) => { pts.push(...cons.stars[a], ...cons.stars[b]); });
+            const lGeo = new THREE.BufferGeometry();
+            lGeo.setAttribute('position', new THREE.Float32BufferAttribute(pts.flat(), 3));
+            const lMat = new THREE.LineBasicMaterial({
+                color: 0x99ccff, transparent: true, opacity: 0.22,
+                blending: THREE.AdditiveBlending, depthWrite: false, fog: false
+            });
+            galaxyMats.push({ m: lMat, base: 0.22 });
+            galaxyGroup.add(new THREE.LineSegments(lGeo, lMat));
+
+            // Constellation star dots (larger, will twinkle)
+            const dotPos = new Float32Array(cons.stars.flat());
+            const dotCol = new Float32Array(cons.stars.length * 3).fill(1);
+            const dGeo = new THREE.BufferGeometry();
+            dGeo.setAttribute('position', new THREE.Float32BufferAttribute(dotPos, 3));
+            dGeo.setAttribute('color', new THREE.Float32BufferAttribute(dotCol, 3));
+            const dMat = new THREE.PointsMaterial({
+                size: 5.5, vertexColors: true, transparent: true, opacity: 0.95,
+                blending: THREE.AdditiveBlending, depthWrite: false, fog: false
+            });
+            galaxyMats.push({ m: dMat, base: 0.95 });
+            zodiacStarMats.push({ mat: dMat, baseOp: 0.95, twinkleSpd: gRand(1.2, 2.8), twinkleOff: gRand(0, Math.PI * 2) });
+            galaxyGroup.add(new THREE.Points(dGeo, dMat));
+        });
+
+        // --- 3. COMET SYSTEM (Halley's Comet style — wide glowing tail) ---
+        // Comet point light to illuminate the gem
+        const cometLight = new THREE.PointLight(0x88ccff, 0, 1500);
+        scene.add(cometLight);
+
+        // === COMET TAIL — Blue Aura Fireball Particle Trail ===
+        // Pre-bake two glow textures: inner bright and outer deep-blue aura
+        function makeAuraGlowTex(innerCol, outerCol) {
+            const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+            const ctx = c.getContext('2d');
+            const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+            g.addColorStop(0, innerCol);
+            g.addColorStop(0.18, 'rgba(80,160,255,0.95)');
+            g.addColorStop(0.42, 'rgba(20,80,255,0.6)');
+            g.addColorStop(0.7, outerCol);
+            g.addColorStop(1, 'rgba(0,0,80,0)');
+            ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+            return new THREE.CanvasTexture(c);
+        }
+        const _tailGlowTex = makeAuraGlowTex('rgba(255,255,255,1)', 'rgba(0,40,200,0.15)'); // bright core
+        const _tailAuraTex = makeAuraGlowTex('rgba(40,140,255,0.9)', 'rgba(0,10,180,0.05)'); // deep blue
+
+        // Pre-allocate 50 tail glow sprites — NO new objects ever created in the render loop
+        const TAIL_N = 50;
+        const tailSprites = [];
+        const tailMats = [];
+        for (let i = 0; i < TAIL_N; i++) {
+            // First 12 sprites use the bright inner texture, rest use deep-blue aura
+            const tex = i < 12 ? _tailGlowTex : _tailAuraTex;
+            const mat = new THREE.SpriteMaterial({
+                map: tex, transparent: true, opacity: 0,
+                blending: THREE.AdditiveBlending, depthWrite: false, fog: false
+            });
+            const sp = new THREE.Sprite(mat);
+            sp.position.set(0, -99999, 0); // park off-screen
+            scene.add(sp);
+            tailSprites.push(sp);
+            tailMats.push(mat);
+        }
+
+        // === Comet Head — multi-layer glow sprite ===
+        function makeCometHeadTex(r1, r2, r3, colA, colB) {
+            const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+            const ctx = c.getContext('2d');
+            const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+            g.addColorStop(0, colA);
+            g.addColorStop(r1, 'rgba(220,240,255,0.95)');
+            g.addColorStop(r2, colB);
+            g.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+            return new THREE.CanvasTexture(c);
+        }
+        // Inner bright white core
+        const cometHeadMat = new THREE.SpriteMaterial({
+            map: makeCometHeadTex(0.12, 0.45, 0.85, 'rgba(255,255,255,1)', 'rgba(100,180,255,0.5)'),
+            transparent: true, opacity: 0,
+            blending: THREE.AdditiveBlending, depthWrite: false, fog: false
+        });
+        const cometHeadSprite = new THREE.Sprite(cometHeadMat);
+        cometHeadSprite.scale.set(18, 18, 1);
+        scene.add(cometHeadSprite);
+
+        // Outer blue halo ring
+        const cometHaloMat = new THREE.SpriteMaterial({
+            map: makeCometHeadTex(0.05, 0.3, 0.7, 'rgba(160,220,255,0.8)', 'rgba(0,80,255,0.2)'),
+            transparent: true, opacity: 0,
+            blending: THREE.AdditiveBlending, depthWrite: false, fog: false
+        });
+        const cometHaloSprite = new THREE.Sprite(cometHaloMat);
+        cometHaloSprite.scale.set(55, 55, 1);
+        scene.add(cometHaloSprite);
+
+        // Very large outer atmospheric glow (wide, faint)
+        const cometAtmoMat = new THREE.SpriteMaterial({
+            map: makeCometHeadTex(0.02, 0.15, 0.5, 'rgba(80,160,255,0.35)', 'rgba(0,30,120,0.05)'),
+            transparent: true, opacity: 0,
+            blending: THREE.AdditiveBlending, depthWrite: false, fog: false
+        });
+        const cometAtmoSprite = new THREE.Sprite(cometAtmoMat);
+        cometAtmoSprite.scale.set(120, 120, 1);
+        scene.add(cometAtmoSprite);
+
+        // Comet state
+        let cometActive = false;
+        let cometProgress = 0; // 0..1
+        const COMET_DURATION = 4.5;
+        let cometTimer = 6.0;
+        let cometStart = new THREE.Vector3();
+        let cometEnd = new THREE.Vector3();
+        let cometDir = new THREE.Vector3();
+        const cometHeadPos = new THREE.Vector3();
+        const cometHistory = []; // position history for aura trail (Vector3 pool reuse)
+
+        function spawnComet() {
+            if (cometActive) return;
+            cometActive = true;
+            cometProgress = 0;
+            cometTimer = 999999;
+
+            // Pick random start/end on sphere
+            const r = 1500;
+            const th1 = Math.random() * Math.PI * 2;
+            const ph1 = Math.acos(Math.random() * 2 - 1);
+            cometStart.set(r * Math.sin(ph1) * Math.cos(th1), r * Math.cos(ph1), r * Math.sin(ph1) * Math.sin(th1));
+
+            const th2 = th1 + Math.PI + (Math.random() - 0.5);
+            const ph2 = Math.PI - ph1 + (Math.random() - 0.5);
+            cometEnd.set(r * Math.sin(ph2) * Math.cos(th2), r * Math.cos(ph2), r * Math.sin(ph2) * Math.sin(th2));
+
+            cometDir.subVectors(cometEnd, cometStart).normalize();
+            cometHeadPos.copy(cometStart);
+            cometHistory.length = 0;
+        }
+
+        // Galaxy is visible only on section 0 and 12
+        galaxyGroup.visible = false;
+        function setGalaxyVisible(v) { galaxyTargetOpacity = v ? 1.0 : 0.0; }
+
+
+
+        // Click Raycaster
+        const raycaster = new THREE.Raycaster();
+        raycaster.layers.enable(1);
+        const mouseVec = new THREE.Vector2();
+
+        container.addEventListener('click', (event) => {
+            if (document.getElementById('frag-popup').classList.contains('active')) return;
+
+            mouseVec.x = (event.clientX / window.innerWidth) * 2 - 1;
+            mouseVec.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+            raycaster.setFromCamera(mouseVec, camera);
+            const allInteractables = [...fragments, ...subFragments.filter(f => f.visible)];
+            const intersects = raycaster.intersectObjects(allInteractables);
+
+            if (intersects.length > 0) {
+                const clickedFrag = intersects[0].object;
+
+                if (clickedFrag.userData.isSubFragment) {
+                    triggerSilau();
+                    gsap.to(clickedFrag.rotation, {
+                        x: "+=6.28", y: "+=6.28", duration: 1.5, ease: "elastic.out(1, 0.4)"
+                    });
+                    showSubPopup(clickedFrag.userData.categoryData);
+                    return;
+                }
+
+                if (clickedFrag.userData.state === 'HIGHLIGHTED') {
+                    if (clickedFrag.userData.index === 2 && !clickedFrag.userData.isShattered) {
+                        clickedFrag.userData.isShattered = true;
+
+                        // 1. Cracking / Shaking Animation (0.5s)
+                        gsap.to(clickedFrag.userData.highlightRot, {
+                            x: "+=0.3", y: "-=0.3",
+                            duration: 0.05, yoyo: true, repeat: 9
+                        });
+
+                        gsap.to(clickedFrag.userData, {
+                            clickScaleMulti: 1.15,
+                            duration: 0.05, yoyo: true, repeat: 9,
+                            onComplete: () => {
+                                if (!clickedFrag.userData.isShattered) return; // Abort if user scrolled away
+
+                                // 2. Final implode of main fragment
+                                gsap.to(clickedFrag.scale, {
+                                    x: 0, y: 0, z: 0,
+                                    duration: 0.2,
+                                    ease: "power2.in",
+                                    onComplete: () => { clickedFrag.visible = false; }
+                                });
+
+                                // 3. Explode sub-fragments (terpental)
+                                const basePos = clickedFrag.userData.highlightPos;
+                                subFragments.forEach((sub, idx) => {
+                                    sub.position.copy(basePos);
+                                    sub.visible = true;
+                                    sub.scale.set(0, 0, 0);
+                                    sub.layers.set(1);
+                                    sub.children.forEach(c => c.layers.set(1));
+
+                                    const angle = (idx / 4) * Math.PI * 2;
+                                    const radius = isMobile ? 40 : 55;
+                                    const tx = basePos.x + Math.cos(angle) * radius;
+                                    const ty = basePos.y + Math.sin(angle) * radius;
+                                    const tz = basePos.z + (Math.random() - 0.5) * 25;
+
+                                    gsap.to(sub.scale, {
+                                        x: 1, y: 1, z: 1,
+                                        duration: 0.5,
+                                        delay: idx * 0.04,
+                                        ease: "back.out(2.5)"
+                                    });
+                                    gsap.to(sub.position, {
+                                        x: tx, y: ty, z: tz,
+                                        duration: 0.6,
+                                        delay: idx * 0.04,
+                                        ease: "expo.out"
+                                    });
+                                });
+                            }
+                        });
+                        return;
+                    }
+
+                    triggerSilau();
+
+                    gsap.to(clickedFrag.userData.highlightRot, {
+                        x: "+=6.28",
+                        y: "+=6.28",
+                        duration: 1.5,
+                        ease: "elastic.out(1, 0.4)"
+                    });
+
+                    gsap.to(clickedFrag.userData, {
+                        clickScaleMulti: 1.4,
+                        duration: 0.2,
+                        yoyo: true,
+                        repeat: 1,
+                        onComplete: () => {
+                            showPopup(clickedFrag.userData.index);
+                        }
+                    });
+                }
+            }
+        });
+
+        // Hover Effect
+        if (!isMobile) {
+            window.addEventListener('mousemove', (event) => {
+                mouseVec.x = (event.clientX / window.innerWidth) * 2 - 1;
+                mouseVec.y = -(event.clientY / window.innerHeight) * 2 + 1;
+                raycaster.setFromCamera(mouseVec, camera);
+
+                const allInteractables = [...fragments, ...subFragments.filter(f => f.visible)];
+                const intersects = raycaster.intersectObjects(allInteractables);
+                let hoveringHighlight = false;
+
+                // Reset all hover states
+                allInteractables.forEach(f => {
+                    f.userData.isHovered = false;
+                    if (!f.userData.isSubFragment) f.userData.targetScaleMulti = 1.0;
+                });
+
+                if (intersects.length > 0) {
+                    const hoveredFrag = intersects[0].object;
+                    if (hoveredFrag.userData.state === 'HIGHLIGHTED' || hoveredFrag.userData.isSubFragment) {
+                        hoveringHighlight = true;
+                        hoveredFrag.userData.isHovered = true;
+                        if (!hoveredFrag.userData.isSubFragment) hoveredFrag.userData.targetScaleMulti = 1.1;
+                    }
+                }
+
+                if (hoveringHighlight && !isDragging) {
+                    cursorOutline.style.transform = 'translate(-50%, -50%) scale(1.3)';
+                    cursorOutline.style.backgroundColor = 'rgba(255,255,255,0.1)';
+                    cursorOutline.style.borderColor = 'rgba(255,255,255,0.6)';
+                } else if (!isDragging) {
+                    cursorOutline.style.transform = 'translate(-50%, -50%) scale(1)';
+                    cursorOutline.style.backgroundColor = 'rgba(255,255,255,0.05)';
+                    cursorOutline.style.borderColor = 'rgba(255,255,255,0.3)';
+                }
+            });
+        }
+
+        // Lighting (Pure White & Extremely Bright)
+        const ambientLight = new THREE.AmbientLight(0xffffff, 1.0);
+        ambientLight.layers.enable(1);
+        scene.add(ambientLight);
+
+        const dirLight1 = new THREE.DirectionalLight(0xffffff, 5);
+        dirLight1.position.set(100, 100, 50);
+        dirLight1.layers.enable(1);
+        scene.add(dirLight1);
+
+        const dirLight2 = new THREE.DirectionalLight(0xffffff, 3);
+        dirLight2.position.set(-100, -50, 50);
+        dirLight2.layers.enable(1);
+        scene.add(dirLight2);
+
+        const dirLight3 = new THREE.DirectionalLight(0xe0f0ff, 2); // Subtle cool tone
+        dirLight3.position.set(0, -100, -50);
+        dirLight3.layers.enable(1);
+        scene.add(dirLight3);
+
+        // Mouse Parallax
+        let targetX = 0; let targetY = 0;
+        if (!isMobile) {
+            document.addEventListener('mousemove', (event) => {
+                targetX = (event.clientX - window.innerWidth / 2) * 0.05;
+                targetY = (event.clientY - window.innerHeight / 2) * 0.05;
+            });
+        }
+
+        // --- Scroll Logic ---
+        const dots = document.querySelectorAll('.dot');
+        let currentSection = 0;
+        let isAnimating = false;
+
+        function goToSection(index) {
+            if (index < 0 || index >= maxSections || isAnimating || index === currentSection) return;
+
+            if (currentSection === 0 && index === 1) {
+                isAnimating = true;
+                const shakeObj = { val: 0 };
+                gsap.to(shakeObj, {
+                    val: 1,
+                    duration: 0.8,
+                    ease: "power2.in",
+                    onUpdate: () => {
+                        targetX = (Math.random() - 0.5) * 20 * shakeObj.val;
+                        targetY = (Math.random() - 0.5) * 20 * shakeObj.val;
+                        gemRotationX += 0.08 * shakeObj.val;
+                        gemRotationY += 0.08 * shakeObj.val;
+                        document.getElementById('flash-overlay').style.opacity = shakeObj.val * 0.5;
+                    },
+                    onComplete: () => {
+                        targetX = 0; targetY = 0;
+                        document.getElementById('flash-overlay').style.opacity = 0;
+                        performSectionChange(index, true);
+                    }
+                });
+                return;
+            }
+
+            performSectionChange(index, (index === 0 || index === 12));
+        }
+
+        function updateBlurState() {
+            if (!isAnimating && currentSection >= 2 && currentSection <= 11) {
+                bgContainer.style.filter = 'blur(6px)';
+                bgContainer.style.opacity = '0.7';
+            } else {
+                bgContainer.style.filter = 'blur(0px)';
+                bgContainer.style.opacity = '1.0';
+            }
+        }
+
+        function performSectionChange(index, doFlash) {
+            isAnimating = true;
+            updateBlurState();
+
+            dots[currentSection].classList.remove('active');
+            currentSection = index;
+            dots[currentSection].classList.add('active');
+
+            document.getElementById('coord-display').innerText = `SEC: ${(currentSection + 1).toString().padStart(2, '0')} / 13`;
+
+            closePopup();
+
+            if (doFlash) {
+                triggerSilau();
+            }
+
+            // Galaxy: show only on PERFECT state (section 0 or 12)
+            if (index === 0 || index === 12) {
+                setGalaxyVisible(true);
+            } else {
+                setGalaxyVisible(false);
+            }
+
+            if (fragments[2] && fragments[2].userData.isShattered) {
+                fragments[2].userData.isShattered = false;
+                fragments[2].visible = true;
+                subFragments.forEach(sub => {
+                    sub.visible = false;
+                    sub.scale.set(0, 0, 0);
+                });
+            }
+
+            fragments.forEach((frag, i) => {
+                if (index === 0) {
+                    frag.userData.state = 'PERFECT';
+                } else if (index === 1) {
+                    frag.userData.state = 'SCATTERED';
+                } else if (index === 12) {
+                    frag.userData.state = 'PERFECT';
+                } else {
+                    const activeFragIndex = index - 2;
+                    if (i < activeFragIndex) {
+                        frag.userData.state = 'PERFECT';
+                    } else if (i === activeFragIndex) {
+                        frag.userData.state = 'HIGHLIGHTED';
+                    } else {
+                        frag.userData.state = 'SCATTERED';
+                    }
+                }
+            });
+
+            gsap.to(camera.position, {
+                z: baseCameraZ + (index % 2 === 0 ? 5 : -5),
+                duration: 1.5,
+                ease: 'power2.inOut',
+                onComplete: () => {
+                    isAnimating = false;
+                    updateBlurState();
+                }
+            });
+        }
+
+        window.addEventListener('wheel', (e) => {
+            if (isAnimating) return;
+            if (document.getElementById('frag-popup').classList.contains('active')) return;
+            if (e.deltaY > 50) goToSection(currentSection + 1);
+            else if (e.deltaY < -50) goToSection(currentSection - 1);
+        });
+
+        let touchScrollY = 0;
+        window.addEventListener('touchstart', e => touchScrollY = e.touches[0].clientY, { passive: true });
+        window.addEventListener('touchend', e => {
+            if (isDragging) {
+                isDragging = false;
+                handleInteractionEnd();
+            }
+            if (document.getElementById('frag-popup').classList.contains('active')) return;
+            let touchEndY = e.changedTouches[0].clientY;
+            let diff = touchScrollY - touchEndY;
+            if (isAnimating) return;
+
+            if (diff > 80) goToSection(currentSection + 1);
+            else if (diff < -80) goToSection(currentSection - 1);
+        });
+
+        // Render Loop
+        const clock = new THREE.Clock();
+
+        // === Pre-allocated reusable objects (avoid per-frame GC) ===
+        const _dummyQuat = new THREE.Quaternion();
+        const _destPos = new THREE.Vector3();
+        const _destRot = new THREE.Euler();
+        const _scaleVec = new THREE.Vector3();
+        const _targetEmissive = new THREE.Color();
+        const _screenPos = new THREE.Vector3();
+        // Ring loop temps
+        const _rotEuler = new THREE.Euler();
+        const _rotPos = new THREE.Vector3();
+        const _floatPos = new THREE.Vector3();
+        const _currentPos = new THREE.Vector3();
+        const _startPos = new THREE.Vector3();
+        const _scatterRot = new THREE.Euler();
+        const _q1 = new THREE.Quaternion();
+        const _qPerf = new THREE.Quaternion();
+        const _qGem = new THREE.Quaternion();
+        const _q2 = new THREE.Quaternion();
+        // Aura loop temps
+        const _auraRotEuler = new THREE.Euler();
+        const _auraRotPos = new THREE.Vector3();
+        const _auraFloatPos = new THREE.Vector3();
+        const _auraCurPos = new THREE.Vector3();
+        // Comet temps
+        const _tailEnd = new THREE.Vector3();
+        const _midPoint = new THREE.Vector3();
+        const _auraMidPoint = new THREE.Vector3();
+        const _tailForward = new THREE.Vector3();
+        const _camDir = new THREE.Vector3();
+        const _planeNormal = new THREE.Vector3();
+        const _planeRight = new THREE.Vector3();
+        const _upVec = new THREE.Vector3(0, 1, 0);
+        const _tailQuat = new THREE.Quaternion();
+        const _rotMat = new THREE.Matrix4();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = clock.getElapsedTime();
+
+            if (!isDragging) {
+                gemRotationY += 0.003;
+                gemRotationX += 0.0015;
+            }
+
+            fragments.forEach((frag, i) => {
+                _destPos.set(0, 0, 0);
+                _destRot.set(0, 0, 0);
+                let destScale = 1;
+
+                // Emissive Hover Glow & Edges
+                _targetEmissive.setHex(0x111111);
+                let targetEdgeOpacity = 0.0;
+
+                if (frag.userData.isHovered) {
+                    _targetEmissive.setHex(0x223322);
+                    targetEdgeOpacity = 1.0;
+                }
+                frag.material.emissive.lerp(_targetEmissive, 0.15);
+                frag.userData.edgesMat.opacity += (targetEdgeOpacity - frag.userData.edgesMat.opacity) * 0.15;
+
+                if (frag.userData.state === 'PERFECT') {
+                    _destPos.copy(frag.userData.targetPos);
+                    _rotEuler.set(gemRotationX, gemRotationY, 0);
+                    _destPos.applyEuler(_rotEuler);
+                    _destRot.set(gemRotationX, gemRotationY, 0);
+                    destScale = 1;
+                    labels[i].classList.remove('visible');
+
+                } else if (frag.userData.state === 'SCATTERED') {
+                    _destPos.copy(frag.userData.scatterPos);
+                    _destPos.y += Math.sin(time * 2 + frag.userData.index) * 3;
+                    _destRot.set(
+                        time * frag.userData.rotSpeed.x,
+                        time * frag.userData.rotSpeed.y,
+                        0
+                    );
+                    destScale = 0.85;
+                    labels[i].classList.remove('visible');
+
+                } else if (frag.userData.state === 'HIGHLIGHTED') {
+                    _destPos.copy(frag.userData.highlightPos);
+                    _destPos.y += Math.sin(time * 3) * 2;
+                    _destRot.set(
+                        frag.userData.highlightRot.x + time * 0.3,
+                        frag.userData.highlightRot.y + (isDragging ? gemRotationY * 0.5 : time * 0.8),
+                        0
+                    );
+                    destScale = 1.3;
+
+                    _screenPos.copy(frag.position);
+                    _screenPos.project(camera);
+                    labels[i].style.left = `${(_screenPos.x * 0.5 + 0.5) * window.innerWidth}px`;
+                    labels[i].style.top = `${-(_screenPos.y * 0.5 - 0.5) * window.innerHeight}px`;
+                    labels[i].classList.add('visible');
+                }
+
+                frag.position.lerp(_destPos, 0.05);
+                _dummyQuat.setFromEuler(_destRot);
+                frag.quaternion.slerp(_dummyQuat, 0.05);
+
+                if (frag.userData.index === 2 && frag.userData.isShattered) destScale = 0;
+
+                frag.userData.scaleMulti += (frag.userData.targetScaleMulti - frag.userData.scaleMulti) * 0.15;
+                const finalScale = destScale * frag.userData.scaleMulti * frag.userData.clickScaleMulti;
+                _scaleVec.set(finalScale, finalScale, finalScale);
+                frag.scale.lerp(_scaleVec, 0.1);
+
+                if (frag.userData.state === 'HIGHLIGHTED') {
+                    frag.layers.set(1);
+                    frag.children.forEach(c => c.layers.set(1));
+                } else {
+                    frag.layers.set(0);
+                    frag.children.forEach(c => c.layers.set(0));
+                }
+            });
+
+            subFragments.forEach((sub, i) => {
+                if (sub.visible) {
+                    sub.rotation.x += 0.005;
+                    sub.rotation.y += 0.01;
+
+                    const timeFloat = time * 2 + i;
+                    sub.position.y += Math.sin(timeFloat) * 0.05;
+
+                    const _targetE = new THREE.Color(0x001133);
+                    if (sub.userData.isHovered) _targetE.setHex(0x0055aa);
+                    sub.material.emissive.lerp(_targetE, 0.1);
+                    sub.userData.edgesMat.opacity += ((sub.userData.isHovered ? 1.0 : 0.0) - sub.userData.edgesMat.opacity) * 0.15;
+
+                    let tScale = sub.userData.isHovered ? 1.2 : 1.0;
+                    sub.scale.lerp(new THREE.Vector3(tScale, tScale, tScale), 0.1);
+                }
+            });
+
+            particlesMesh.rotation.y = time * 0.02;
+
+            // --- Galaxy update ---
+            galaxyCurrentOpacity += (galaxyTargetOpacity - galaxyCurrentOpacity) * 0.025;
+            const galaxyVisible = galaxyCurrentOpacity >= 0.005;
+            galaxyGroup.visible = galaxyVisible;
+
+            if (galaxyVisible) {
+                // Fade base materials with galaxy opacity
+                galaxyMats.forEach(({ m, base }) => {
+                    if (m.opacity !== undefined) m.opacity = base * galaxyCurrentOpacity;
+                });
+
+                // Auto-rotate galaxy slowly + user drag
+                galaxyGroup.rotation.y += (galaxyRotY - galaxyGroup.rotation.y) * 0.04 + 0.00015;
+                galaxyGroup.rotation.x += (galaxyRotX - galaxyGroup.rotation.x) * 0.04;
+                galaxyRotY += 0.00015;
+
+                // --- Star twinkle (modulate size per frame using time) ---
+                // We batch twinkle by shifting the overall opacity slightly using sin
+                const starSizes = starGeo.attributes.size ? starGeo.attributes.size.array : null;
+                // Twinkle via opacity pulse on the whole mesh + individual variation via color alpha trick
+                const twinkleBase = 0.7 + 0.3 * Math.sin(time * 1.8);
+                starMat.opacity = twinkleBase * galaxyCurrentOpacity;
+                starMat.size = 1.8 + 0.8 * Math.abs(Math.sin(time * 0.7));
+
+                // --- Zodiac constellation twinkle (each rasi on its own speed) ---
+                zodiacStarMats.forEach((z) => {
+                    const pulse = 0.5 + 0.5 * Math.sin(time * z.twinkleSpd + z.twinkleOff);
+                    z.mat.opacity = (0.55 + 0.45 * pulse) * galaxyCurrentOpacity;
+                    z.mat.size = 4.5 + 3.5 * pulse; // grow & shrink
+                });
+            }
+
+            // --- Comet system — only on PERFECT sections (0 & 12) ---
+            cometTimer -= 0.016;
+
+            // Hide comet immediately if user leaves a perfect section
+            const isPerfectSection = (currentSection === 0 || currentSection === 12);
+            if (!isPerfectSection && cometActive) {
+                cometActive = false;
+                cometHistory.length = 0;
+                tailMats.forEach(m => { m.opacity = 0; });
+                cometHeadMat.opacity = 0;
+                cometHaloMat.opacity = 0;
+                cometAtmoMat.opacity = 0;
+                cometLight.intensity = 0;
+            }
+
+            if (cometTimer <= 0 && !cometActive) {
+                spawnComet();
+                cometTimer = gRand(8.0, 14.0); // randomise interval between comets
+            }
+
+            if (cometActive && isPerfectSection) {
+                cometProgress += 0.016 / COMET_DURATION;
+
+                if (cometProgress >= 1.0) {
+                    // Comet has crossed — hide everything
+                    cometActive = false;
+                    cometHistory.length = 0;
+                    tailMats.forEach(m => { m.opacity = 0; });
+                    cometHeadMat.opacity = 0;
+                    cometHaloMat.opacity = 0;
+                    cometAtmoMat.opacity = 0;
+                    cometLight.intensity = 0;
+                } else {
+                    // --- Smooth ease along path ---
+                    const easeT = cometProgress < 0.5
+                        ? 4 * cometProgress * cometProgress * cometProgress
+                        : 1 - Math.pow(-2 * cometProgress + 2, 3) / 2;
+                    cometHeadPos.lerpVectors(cometStart, cometEnd, easeT);
+
+                    // --- Opacity envelope: fade in → full → fade out ---
+                    const env = cometProgress < 0.12
+                        ? cometProgress / 0.12
+                        : cometProgress > 0.82
+                            ? (1.0 - cometProgress) / 0.18
+                            : 1.0;
+
+                    // === AURA PARTICLE TRAIL ===
+                    // Push current head position into history (reuse pooled Vector3 objects)
+                    if (cometHistory.length < TAIL_N) {
+                        cometHistory.unshift(new THREE.Vector3().copy(cometHeadPos));
+                    } else {
+                        // Shift: move last element to front and overwrite (no GC)
+                        const recycled = cometHistory.pop();
+                        recycled.copy(cometHeadPos);
+                        cometHistory.unshift(recycled);
+                    }
+
+                    // Update each tail sprite along the history
+                    for (let t = 0; t < TAIL_N; t++) {
+                        const mat = tailMats[t];
+                        if (t < cometHistory.length) {
+                            const age = t / (TAIL_N - 1); // 0=newest(head), 1=oldest(tail end)
+                            // Newer particles: large & bright; older: small & fading
+                            const sz = (160 - age * 150) * env;  // shrinks from 160 → 10
+                            const op = Math.pow(1 - age, 1.5) * env * 0.95; // smooth fade
+                            tailSprites[t].position.copy(cometHistory[t]);
+                            tailSprites[t].scale.set(sz, sz, 1);
+                            mat.opacity = op;
+                        } else {
+                            mat.opacity = 0;
+                        }
+                    }
+
+                    // === HEAD SPRITES ===
+                    cometHeadSprite.position.copy(cometHeadPos);
+                    cometHeadMat.opacity = env * 1.0;
+                    cometHeadSprite.scale.set(30 + 15 * env, 30 + 15 * env, 1);
+
+                    cometHaloSprite.position.copy(cometHeadPos);
+                    cometHaloMat.opacity = env * 0.9;
+                    cometHaloSprite.scale.set(100 + 40 * env, 100 + 40 * env, 1);
+
+                    cometAtmoSprite.position.copy(cometHeadPos);
+                    cometAtmoMat.opacity = env * 0.5;
+                    cometAtmoSprite.scale.set(220 + 80 * env, 220 + 80 * env, 1);
+
+                    // === DYNAMIC POINT LIGHT — illuminates the gem ===
+                    cometLight.position.copy(cometHeadPos);
+                    cometLight.intensity = env * 22.0;
+                    cometLight.color.setRGB(0.6, 0.85, 1.0); // blue-white
+
+                    // Screen flash at peak pass
+                    const flashEl = document.getElementById('flash-overlay');
+                    if (flashEl) {
+                        if (env > 0.85 && cometProgress > 0.28 && cometProgress < 0.72) {
+                            flashEl.style.opacity = (env - 0.85) * 0.45;
+                        } else {
+                            flashEl.style.opacity = 0;
+                        }
+                    }
+                }
+            } else {
+                cometLight.intensity = 0;
+            }
+
+            // --- Update Ring ---
+            let activePieces = 0;
+            if (currentSection === 0 || currentSection === 12) {
+                activePieces = 10;
+            } else if (currentSection === 1) {
+                activePieces = 0;
+            } else {
+                activePieces = currentSection - 2;
+            }
+
+            for (let i = 0; i < ringCount; i++) {
+                const data = ringData[i];
+                let targetLerp = data.groupIndex < activePieces ? 1.0 : 0.0;
+
+                if (data.groupIndex === activePieces && currentSection > 1 && currentSection < 12) {
+                    targetLerp = 0.3;
+                }
+
+                // Organic independent formation speed
+                if (targetLerp > data.stateLerp) {
+                    data.stateLerp += (targetLerp - data.stateLerp) * data.formationSpeed;
+                } else {
+                    data.stateLerp += (targetLerp - data.stateLerp) * data.formationSpeed * 1.5;
+                }
+
+                _rotEuler.set(gemRotationX, gemRotationY, 0);
+                _rotPos.copy(data.perfectPos).applyEuler(_rotEuler);
+
+                _floatPos.copy(data.scatterPos);
+                _floatPos.y += Math.sin(time * 2 + i) * 5;
+
+                _currentPos.lerpVectors(_floatPos, _rotPos, data.stateLerp);
+
+                // Swirling effect when forming
+                if (!data.isMagnetRock && data.stateLerp > 0.001 && data.stateLerp < 0.999) {
+                    const swirlRadius = Math.sin(data.stateLerp * Math.PI) * 40.0;
+                    const swirlAngle = data.stateLerp * Math.PI * 4 + data.timeOffset;
+                    _currentPos.x += Math.cos(swirlAngle) * swirlRadius;
+                    _currentPos.y += Math.sin(swirlAngle * 0.5) * swirlRadius * 0.5;
+                    _currentPos.z += Math.sin(swirlAngle) * swirlRadius;
+                }
+
+                let currentScale = data.baseScale + Math.sin(time * 3 + i) * 0.3 * (1 - data.stateLerp);
+
+                // Magnet Rock Logic
+                if (data.isMagnetRock && activePieces > 4) {
+                    const t = (time + data.magnetIndex * 1.6) % 320;
+                    if (t < 25) {
+                        const phase = t / 25;
+                        if (phase < 0.8) {
+                            const flyProgress = phase / 0.8;
+                            const easeFly = flyProgress * flyProgress;
+                            _startPos.copy(data.scatterPos).multiplyScalar(3.0);
+                            _currentPos.lerpVectors(_startPos, _rotPos, easeFly);
+                            const orbitAngle = flyProgress * Math.PI * 2 * data.orbitTurns;
+                            const orbitRadius = (1.0 - flyProgress) * 120 + 20;
+                            _currentPos.x += Math.cos(orbitAngle) * orbitRadius;
+                            _currentPos.y += Math.sin(orbitAngle * 1.5) * orbitRadius * 0.3;
+                            _currentPos.z += Math.sin(orbitAngle) * orbitRadius;
+                            currentScale = Math.min(flyProgress * 2.0, 1.0) * data.baseScale;
+                        } else {
+                            _currentPos.copy(_rotPos);
+                            currentScale = (1.0 - (phase - 0.8) / 0.2) * data.baseScale;
+                        }
+                    } else {
+                        currentScale = 0;
+                    }
+                }
+
+                ringDummy.position.copy(_currentPos);
+
+                _scatterRot.set(time * data.rotSpeed.x, time * data.rotSpeed.y, time * data.rotSpeed.z);
+                _q1.setFromEuler(_scatterRot);
+                _qPerf.setFromEuler(data.perfectRot);
+                _qGem.setFromEuler(_rotEuler);
+                _q2.multiplyQuaternions(_qGem, _qPerf);
+
+                ringDummy.quaternion.slerpQuaternions(_q1, _q2, data.stateLerp);
+                ringDummy.scale.set(currentScale, currentScale, currentScale);
+                ringDummy.updateMatrix();
+                ringInstanced.setMatrixAt(i, ringDummy.matrix);
+            }
+            ringInstanced.instanceMatrix.needsUpdate = true;
+
+            // --- Update Aura ---
+            const auraPositions = auraMesh.geometry.attributes.position.array;
+            for (let i = 0; i < auraCount; i++) {
+                const data = auraData[i];
+                let targetLerp = data.groupIndex < activePieces ? 1.0 : 0.0;
+                if (data.groupIndex === activePieces && currentSection > 1 && currentSection < 12) targetLerp = 0.3;
+                data.stateLerp += (targetLerp - data.stateLerp) * 0.04;
+
+                _auraRotEuler.set(gemRotationX, gemRotationY, 0);
+                _auraRotPos.copy(data.perfectPos).applyEuler(_auraRotEuler);
+                _auraFloatPos.copy(data.scatterPos);
+                _auraFloatPos.y += Math.sin(time * 1.5 + i) * 8;
+                _auraCurPos.lerpVectors(_auraFloatPos, _auraRotPos, data.stateLerp);
+
+                if (data.stateLerp > 0.8) {
+                    const ao = time * 0.3 + i;
+                    const ro = Math.sin(time + i) * 6;
+                    _auraCurPos.x += Math.cos(ao) * ro;
+                    _auraCurPos.y += Math.sin(ao * 1.5) * ro;
+                    _auraCurPos.z += Math.sin(ao) * ro;
+                }
+
+                auraPositions[i * 3] = _auraCurPos.x;
+                auraPositions[i * 3 + 1] = _auraCurPos.y;
+                auraPositions[i * 3 + 2] = _auraCurPos.z;
+            }
+            auraMesh.geometry.attributes.position.needsUpdate = true;
+            auraMat.opacity = 0.02 + 0.2 * (activePieces / 10);
+
+            if (!isMobile) {
+                camera.position.x += (targetX - camera.position.x) * 0.05;
+                camera.position.y += (-targetY - camera.position.y) * 0.05;
+            }
+
+            camera.layers.set(0);
+            bgRenderer.render(scene, camera);
+
+            camera.layers.set(1);
+            fgRenderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            isMobile = window.innerWidth < 768;
+            baseCameraZ = isMobile ? 220 : 150;
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            bgRenderer.setSize(window.innerWidth, window.innerHeight);
+            fgRenderer.setSize(window.innerWidth, window.innerHeight);
+
+            fragments.forEach((frag, i) => {
+                let hX = isMobile ? 0 : (i % 2 === 0 ? -45 : 45);
+                let hY = isMobile ? 30 : 0;
+                let hZ = isMobile ? 60 : 60;
+                frag.userData.highlightPos.set(hX, hY, hZ);
+            });
+
+            if (isMobile) {
+                document.querySelector('.cursor-dot').style.display = 'none';
+                document.querySelector('.cursor-outline').style.display = 'none';
+            }
+        });
+
+        // --- Intro Animation ---
+        window.onload = () => {
+            const tl = gsap.timeline();
+            tl.to("#intro-text", { opacity: 0, duration: 0.5, delay: 0.8 })
+                .to("#intro-overlay", {
+                    opacity: 0, duration: 1.0, ease: "power2.inOut", onComplete: () => {
+                        document.getElementById('intro-overlay').style.display = 'none';
+                        setGalaxyVisible(true); // Show galaxy on intro complete (starts at PERFECT section)
+                    }
+                })
+
+                .from("header", { y: -50, opacity: 0, duration: 1.0, ease: "power3.out" }, "-=0.5")
+                .from(".pagination", { x: 50, opacity: 0, duration: 1.0, ease: "power3.out" }, "-=0.8")
+                .from(".scroll-indicator", { y: 50, opacity: 0, duration: 1.0, ease: "power3.out" }, "-=0.8");
+
+            // Gem intro zoom
+            gsap.from(camera.position, { z: 500, duration: 2.5, ease: "power3.out", delay: 0.8 });
+
+            // Gem fragments scale up elastically
+            fragments.forEach((frag, i) => {
+                frag.userData.scaleMulti = 0;
+                gsap.to(frag.userData, {
+                    scaleMulti: 1,
+                    duration: 2.5,
+                    ease: "elastic.out(1, 0.4)",
+                    delay: 1.2 + (i * 0.05)
+                });
+            });
+
+            // Ring intro scale
+            ringInstanced.scale.set(0, 0, 0);
+            gsap.to(ringInstanced.scale, {
+                x: 1, y: 1, z: 1,
+                duration: 2.5,
+                ease: "elastic.out(1, 0.4)",
+                delay: 1.5
+            });
+        };
+
+    </script>
+</body>
+
+</html>
